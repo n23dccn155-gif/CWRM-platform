@@ -1,0 +1,12 @@
+﻿c49f793 fix(frontend): polish CWRM-35/CWRM-36 UI and task form payload handling
+ frontend/package.json                              |   2 +-
+ .../app/(protected)/(workspace)/my-skills/page.tsx |   2 +-
+ .../app/(protected)/(workspace)/tasks/new/page.tsx |  15 +-
+ frontend/src/app/(protected)/error.tsx             |   2 +-
+ frontend/src/components/app-shell.tsx              |   2 +-
+ frontend/src/components/task/actions.ts            | 251 ++---------------
+ .../components/task/task-action-payload.test.ts    | 282 +++++++++++++++++++
+ .../src/components/task/task-action-payload.ts     | 303 +++++++++++++++++++++
+ frontend/src/components/task/task-form.tsx         |  41 ++-
+ frontend/src/components/team/skill-editor.tsx      |   4 +-
+ 10 files changed, 656 insertions(+), 248 deletions(-)

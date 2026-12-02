@@ -1,0 +1,22 @@
+[
+  {
+    "Path": "D:\\N23DCCN155- Dang Van Hiep\\HK7\\Quản lý dự án phần mềm\\CWRM-platform\\frontend\\package.json",
+    "Hash": "9DC3F85BF68C7EC5D294B079E29C7BF8CF32A113CE76934227199F79CB690B22"
+  },
+  {
+    "Path": "D:\\N23DCCN155- Dang Van Hiep\\HK7\\Quản lý dự án phần mềm\\CWRM-platform\\frontend\\src\\components\\task\\actions.ts",
+    "Hash": "E0843374290D06B40064C4B2EE1135833C5F9C018A82305A5263EC20A251B03B"
+  },
+  {
+    "Path": "D:\\N23DCCN155- Dang Van Hiep\\HK7\\Quản lý dự án phần mềm\\CWRM-platform\\frontend\\src\\components\\task\\task-form.tsx",
+    "Hash": "2DF56809EA8A8C0E65298F63FE2BBE07AA9F9B8B83CA276A27BBC0DFA4A5140C"
+  },
+  {
+    "Path": "D:\\N23DCCN155- Dang Van Hiep\\HK7\\Quản lý dự án phần mềm\\CWRM-platform\\frontend\\src\\components\\task\\task-action-payload.ts",
+    "Hash": "25930FC8DAFCA37A012356C195A0B75EB5E96BE81B577A15C50349EA343E757D"
+  },
+  {
+    "Path": "D:\\N23DCCN155- Dang Van Hiep\\HK7\\Quản lý dự án phần mềm\\CWRM-platform\\frontend\\src\\components\\task\\task-action-payload.test.ts",
+    "Hash": "85D147E21A9E9E349783041A723677D6DAD2A6B2B53A6593796B8A3CE70DB9E5"
+  }
+]

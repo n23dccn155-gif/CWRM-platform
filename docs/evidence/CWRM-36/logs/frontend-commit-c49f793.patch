@@ -1,0 +1,1160 @@
+commit c49f7938ac5153fca394f744010198767ffec053
+Author:     Dang Van Hiep <n23dccn155@student.ptithcm.edu.vn>
+AuthorDate: Wed Dec 2 13:21:54 2026 +0700
+Commit:     Dang Van Hiep <n23dccn155@student.ptithcm.edu.vn>
+CommitDate: Wed Dec 2 13:21:54 2026 +0700
+
+    fix(frontend): polish CWRM-35/CWRM-36 UI and task form payload handling
+
+diff --git a/frontend/package.json b/frontend/package.json
+index f9767f1..2117f32 100644
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -7,7 +7,7 @@
+     "build": "next build --webpack",
+     "start": "next start",
+     "lint": "eslint",
+-    "test": "node --experimental-transform-types --import ./scripts/register-ts.mjs --test src/lib/task/task.test.ts src/components/task/task-form-state.test.ts src/components/task/workspace-options.test.ts src/lib/team/server.test.ts"
++    "test": "node --experimental-transform-types --import ./scripts/register-ts.mjs --test src/lib/task/task.test.ts src/components/task/task-form-state.test.ts src/components/task/task-action-payload.test.ts src/components/task/workspace-options.test.ts src/lib/team/server.test.ts"
+   },
+   "dependencies": {
+     "lucide-react": "^1.77.0",
+diff --git a/frontend/src/app/(protected)/(workspace)/my-skills/page.tsx b/frontend/src/app/(protected)/(workspace)/my-skills/page.tsx
+index 4df0da0..0edbe5a 100644
+--- a/frontend/src/app/(protected)/(workspace)/my-skills/page.tsx
++++ b/frontend/src/app/(protected)/(workspace)/my-skills/page.tsx
+@@ -9,7 +9,7 @@ export default function MySkillsPage() {
+     <TeamPage
+       eyebrow="Tổ chức / Kỹ năng của tôi"
+       title="Kỹ năng của tôi"
+-      description="Tự cập nhật tập kỹ năng trong workspace. Tập rỗng vẫn hợp lệ; kỹ năng không phải quyền hệ thống."
++      description="Chọn kỹ năng của bạn trong workspace. Bạn có thể bỏ chọn tất cả nếu chưa có kỹ năng phù hợp."
+     >
+       <div className="team-page-stack">
+         <TeamInfoNote>
+diff --git a/frontend/src/app/(protected)/(workspace)/tasks/new/page.tsx b/frontend/src/app/(protected)/(workspace)/tasks/new/page.tsx
+index 9e9b069..68036f3 100644
+--- a/frontend/src/app/(protected)/(workspace)/tasks/new/page.tsx
++++ b/frontend/src/app/(protected)/(workspace)/tasks/new/page.tsx
+@@ -74,30 +74,33 @@ export default async function NewTaskPage() {
+             <div className="p-3 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-100 dark:border-sky-900/50">
+               <div className="flex items-center gap-2 text-sky-700 dark:text-sky-300 font-bold mb-1">
+                 <CheckSquare size={15} />
+-                <span>Quy tắc duy nhất 01 Accountable (A)</span>
++                <span>Một người phê duyệt (A)</span>
+               </div>
+               <p className="m-0">
+-                Mỗi công việc luôn có duy nhất một <strong>Accountable (A)</strong> chịu trách nhiệm cao nhất, có quyền nghiệm thu hoặc yêu cầu sửa đổi. A phải là Manager ACTIVE của workspace và thành viên ACTIVE của nhóm phụ trách.
++                Mỗi công việc có một <strong>người phê duyệt (A)</strong> để nghiệm thu hoặc yêu cầu sửa đổi.
++                Người này phải là Manager đang hoạt động trong workspace và trong nhóm phụ trách.
+               </p>
+             </div>
+ 
+             <div className="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50">
+               <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold mb-1">
+                 <Users size={15} />
+-                <span>Quyền thực hiện (R) phát sinh</span>
++                <span>Người thực hiện (R)</span>
+               </div>
+               <p className="m-0">
+-                Vai trò <strong>Responsible (R)</strong> chỉ được xác lập khi thành viên nhận lời mời trực tiếp (Direct) hoặc được Quản lý phê duyệt nhận việc (Open Work). Tạo task chưa gán R ngay lập tức.
++                <strong>Người thực hiện (R)</strong> được xác định khi thành viên chấp nhận đề nghị giao việc
++                hoặc được duyệt nhận việc tự do. Công việc mới chưa có người thực hiện.
+               </p>
+             </div>
+ 
+             <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900/50">
+               <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-bold mb-1">
+                 <ShieldAlert size={15} />
+-                <span>Kiểm soát hạn chót (Fixed vs Flexible)</span>
++                <span>Điều chỉnh hạn hoàn thành</span>
+               </div>
+               <p className="m-0">
+-                Hạn <strong>Cố định (Fixed)</strong> yêu cầu bắt buộc ghi rõ lý do khi điều chỉnh thời hạn hoặc đổi loại hạn ở lần cập nhật tiếp theo. Hạn <strong>Linh hoạt (Flexible)</strong> có thể điều chỉnh theo tiến độ thực tế.
++                Cần ghi lý do khi <strong>đổi loại hạn theo cả hai chiều</strong> hoặc đổi thời điểm của hạn
++                Cố định. Chỉ đổi thời điểm của hạn Linh hoạt thì không cần lý do.
+               </p>
+             </div>
+           </div>
+diff --git a/frontend/src/app/(protected)/error.tsx b/frontend/src/app/(protected)/error.tsx
+index a7d08e8..ad4bc59 100644
+--- a/frontend/src/app/(protected)/error.tsx
++++ b/frontend/src/app/(protected)/error.tsx
+@@ -1,5 +1,5 @@
+ "use client";
+ 
+ export default function ProtectedError({ reset }: { error: Error; reset: () => void }) {
+-  return <main className="service-error"><h1>Chưa tải được dữ liệu</h1><p>Không kết nối được API hoặc dữ liệu tạm thời không khả dụng. Hãy kiểm tra backend rồi thử lại.</p><button className="button button-primary" onClick={reset}>Thử lại</button></main>;
++  return <main className="service-error"><h1>Chưa tải được dữ liệu</h1><p>Dịch vụ tạm thời không khả dụng. Vui lòng thử lại sau.</p><button className="button button-primary" onClick={reset}>Thử lại</button></main>;
+ }
+diff --git a/frontend/src/components/app-shell.tsx b/frontend/src/components/app-shell.tsx
+index c2d1a41..07acdf0 100644
+--- a/frontend/src/components/app-shell.tsx
++++ b/frontend/src/components/app-shell.tsx
+@@ -315,7 +315,7 @@ export function AppShell({ children }: { children: ReactNode }) {
+                 ref={searchInputRef}
+                 type="search"
+                 className="topbar-search-input"
+-                placeholder="Nhập ID công việc (UUID) để mở trực tiếp"
++                placeholder="Mã công việc (UUID)"
+                 value={searchQuery}
+                 onChange={(e) => setSearchQuery(e.target.value)}
+                 aria-label="Mở công việc theo ID"
+diff --git a/frontend/src/components/task/actions.ts b/frontend/src/components/task/actions.ts
+index b736a40..c42fc9b 100644
+--- a/frontend/src/components/task/actions.ts
++++ b/frontend/src/components/task/actions.ts
+@@ -7,14 +7,12 @@ import {
+   updateTaskServer as updateTask,
+   updateTaskRequiredPeopleServer as updateTaskRequiredPeople,
+ } from "@/lib/task/server";
+-import type {
+-  TaskAssignmentMode,
+-  TaskCreateInput,
+-  TaskDeadlineType,
+-  TaskPriority,
+-  TaskUpdateInput,
+-} from "@/lib/task/types";
+ import { toTaskErrorInfo } from "@/components/task/errors";
++import {
++  parseExpectedVersion,
++  prepareCreateTaskPayload,
++  prepareUpdateTaskPayload,
++} from "@/components/task/task-action-payload";
+ 
+ export interface TaskFormState {
+   status: "idle" | "error" | "conflict" | "success";
+@@ -24,127 +22,6 @@ export interface TaskFormState {
+   currentVersion?: number;
+ }
+ 
+-const PRIORITIES = new Set(["LOW", "MEDIUM", "HIGH", "CRITICAL"]);
+-const ASSIGNMENT_MODES = new Set(["DIRECT", "OPEN_WORK"]);
+-const DEADLINE_TYPES = new Set(["FIXED", "FLEXIBLE"]);
+-
+-function text(formData: FormData, name: string): string {
+-  const value = formData.get(name);
+-  return typeof value === "string" ? value.trim() : "";
+-}
+-
+-function optionalText(formData: FormData, name: string): string | undefined {
+-  const value = text(formData, name);
+-  return value ? value : undefined;
+-}
+-
+-function list(formData: FormData, name: string): string[] {
+-  return formData
+-    .getAll(name)
+-    .filter((value): value is string => typeof value === "string")
+-    .map((value) => value.trim())
+-    .filter(Boolean);
+-}
+-
+-function positiveInt(value: string): number | null {
+-  if (!/^\d+$/.test(value)) return null;
+-  const parsed = Number(value);
+-  return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : null;
+-}
+-
+-function effortValue(value: string): number | null | undefined {
+-  if (!value) return null;
+-  if (!/^\d+(\.\d{1,2})?$/.test(value)) return undefined;
+-  const parsed = Number(value);
+-  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 999999.99) return undefined;
+-  return parsed;
+-}
+-
+-function addField(
+-  fields: Record<string, string[]>,
+-  name: string,
+-  message: string,
+-): void {
+-  fields[name] = [...(fields[name] ?? []), message];
+-}
+-
+-function parseTitle(formData: FormData, fields: Record<string, string[]>): string {
+-  const title = text(formData, "title");
+-  if (!title) {
+-    addField(fields, "title", "Nhập tiêu đề công việc.");
+-  } else if (Array.from(title).length > 200) {
+-    addField(fields, "title", "Tiêu đề không được vượt quá 200 ký tự.");
+-  }
+-  return title;
+-}
+-
+-function parseDescription(formData: FormData): string | null {
+-  const description = text(formData, "description");
+-  return description ? description : null;
+-}
+-
+-function parsePriority(
+-  formData: FormData,
+-  fields: Record<string, string[]>,
+-): TaskPriority {
+-  const value = text(formData, "priority");
+-  if (!PRIORITIES.has(value)) {
+-    addField(fields, "priority", "Chọn mức ưu tiên hợp lệ.");
+-    return "MEDIUM";
+-  }
+-  return value as TaskPriority;
+-}
+-
+-function parseDeadlineType(
+-  formData: FormData,
+-  fields: Record<string, string[]>,
+-): TaskDeadlineType {
+-  const value = text(formData, "deadlineType");
+-  if (!DEADLINE_TYPES.has(value)) {
+-    addField(fields, "deadlineType", "Chọn loại hạn hợp lệ.");
+-    return "FLEXIBLE";
+-  }
+-  return value as TaskDeadlineType;
+-}
+-
+-function parseAssignmentMode(
+-  formData: FormData,
+-  fields: Record<string, string[]>,
+-): TaskAssignmentMode {
+-  const value = text(formData, "assignmentMode");
+-  if (!ASSIGNMENT_MODES.has(value)) {
+-    addField(fields, "assignmentMode", "Chọn hình thức nhận việc hợp lệ.");
+-    return "DIRECT";
+-  }
+-  return value as TaskAssignmentMode;
+-}
+-
+-function parseDeadline(formData: FormData, fields: Record<string, string[]>): string {
+-  const value = text(formData, "deadlineAt");
+-  if (!value) {
+-    addField(fields, "deadlineAt", "Chọn hạn hoàn thành.");
+-    return "";
+-  }
+-  const date = new Date(value);
+-  if (Number.isNaN(date.getTime())) {
+-    addField(fields, "deadlineAt", "Hạn hoàn thành không hợp lệ.");
+-    return "";
+-  }
+-  return date.toISOString();
+-}
+-
+-function parseExpectedVersion(
+-  formData: FormData,
+-  fields: Record<string, string[]>,
+-): number {
+-  const value = positiveInt(text(formData, "expectedVersion"));
+-  if (value === null) {
+-    addField(fields, "expectedVersion", "Phiên bản dữ liệu không hợp lệ.");
+-    return 0;
+-  }
+-  return value;
+-}
+-
+ function errorState(error: unknown): TaskFormState {
+   const info = toTaskErrorInfo(error);
+   if (info.status === 401) {
+@@ -166,58 +43,27 @@ function errorState(error: unknown): TaskFormState {
+   };
+ }
+ 
++function validationErrorState(fields: Record<string, string[]>): TaskFormState {
++  return {
++    status: "error",
++    code: "VALIDATION_ERROR",
++    message: "Vui lòng kiểm tra lại các trường được đánh dấu.",
++    fields,
++  };
++}
++
+ export async function createTaskAction(
+   _previous: TaskFormState,
+   formData: FormData,
+ ): Promise<TaskFormState> {
+-  const fields: Record<string, string[]> = {};
+-  const teamId = text(formData, "teamId");
+-  const accountableUserId = text(formData, "accountableUserId");
+-  const title = parseTitle(formData, fields);
+-  const priority = parsePriority(formData, fields);
+-  const deadlineAt = parseDeadline(formData, fields);
+-  const deadlineType = parseDeadlineType(formData, fields);
+-  const assignmentMode = parseAssignmentMode(formData, fields);
+-  const requiredPeople = positiveInt(text(formData, "requiredPeople"));
+-  const effort = effortValue(text(formData, "effortEstimateHours"));
+-
+-  if (!teamId) addField(fields, "teamId", "Chọn nhóm phụ trách.");
+-  if (!accountableUserId) addField(fields, "accountableUserId", "Chọn người phê duyệt (A).");
+-  if (requiredPeople === null) addField(fields, "requiredPeople", "Số người cần phải là số nguyên từ 1 trở lên.");
+-  if (effort === undefined) addField(fields, "effortEstimateHours", "Ước lượng phải là số không âm, tối đa 2 chữ số thập phân.");
+-
+-  if (Object.keys(fields).length > 0) {
+-    return {
+-      status: "error",
+-      code: "VALIDATION_ERROR",
+-      message: "Vui lòng kiểm tra lại các trường được đánh dấu.",
+-      fields,
+-    };
++  const prepared = prepareCreateTaskPayload(formData);
++  if (!prepared.ok) {
++    return validationErrorState(prepared.fields);
+   }
+ 
+-  const description = parseDescription(formData);
+-  const input: TaskCreateInput = {
+-    teamId,
+-    title,
+-    ...(description === null ? {} : { description }),
+-    accountableUserId,
+-    priority,
+-    deadlineAt,
+-    deadlineType,
+-    ...(effort === null ? {} : { effortEstimateHours: effort }),
+-    requiredPeople: requiredPeople as number,
+-    assignmentMode,
+-    ...(list(formData, "requiredRoleIds").length
+-      ? { requiredRoleIds: list(formData, "requiredRoleIds") }
+-      : {}),
+-    ...(list(formData, "requiredSkillIds").length
+-      ? { requiredSkillIds: list(formData, "requiredSkillIds") }
+-      : {}),
+-  };
+-
+   let task;
+   try {
+-    task = await createTask(input);
++    task = await createTask(prepared.input);
+   } catch (error) {
+     return errorState(error);
+   }
+@@ -231,52 +77,14 @@ export async function updateTaskAction(
+   _previous: TaskFormState,
+   formData: FormData,
+ ): Promise<TaskFormState> {
+-  const fields: Record<string, string[]> = {};
+-  const expectedVersion = parseExpectedVersion(formData, fields);
+-  const title = parseTitle(formData, fields);
+-  const priority = parsePriority(formData, fields);
+-  const deadlineAt = parseDeadline(formData, fields);
+-  const initialDeadlineAt = text(formData, "initialDeadlineAt");
+-  const deadlineType = parseDeadlineType(formData, fields);
+-  const effort = effortValue(text(formData, "effortEstimateHours"));
+-  const reason = optionalText(formData, "reason");
+-
+-  if (effort === undefined) {
+-    addField(fields, "effortEstimateHours", "Ước lượng phải là số không âm, tối đa 2 chữ số thập phân.");
+-  }
+-  if (Object.keys(fields).length > 0) {
+-    return {
+-      status: "error",
+-      code: "VALIDATION_ERROR",
+-      message: "Vui lòng kiểm tra lại các trường được đánh dấu.",
+-      fields,
+-    };
+-  }
+-
+-  let deadlineUnchanged = false;
+-  if (initialDeadlineAt && deadlineAt) {
+-    const initialParsed = new Date(initialDeadlineAt);
+-    if (!Number.isNaN(initialParsed.getTime())) {
+-      deadlineUnchanged = initialParsed.toISOString() === deadlineAt;
+-    }
++  const prepared = prepareUpdateTaskPayload(formData);
++  if (!prepared.ok) {
++    return validationErrorState(prepared.fields);
+   }
+ 
+-  const input: TaskUpdateInput = {
+-    expectedVersion,
+-    title,
+-    description: parseDescription(formData),
+-    priority,
+-    ...(deadlineUnchanged ? {} : { deadlineAt }),
+-    deadlineType,
+-    effortEstimateHours: effort ?? null,
+-    requiredRoleIds: list(formData, "requiredRoleIds"),
+-    requiredSkillIds: list(formData, "requiredSkillIds"),
+-    ...(reason ? { reason } : {}),
+-  };
+-
+   let task;
+   try {
+-    task = await updateTask(taskId, input);
++    task = await updateTask(taskId, prepared.input);
+   } catch (error) {
+     return errorState(error);
+   }
+@@ -294,18 +102,17 @@ export async function updateRequiredPeopleAction(
+ ): Promise<TaskFormState> {
+   const fields: Record<string, string[]> = {};
+   const expectedVersion = parseExpectedVersion(formData, fields);
+-  const requiredPeople = positiveInt(text(formData, "requiredPeople"));
++  const rawPeople = formData.get("requiredPeople");
++  const peopleStr = typeof rawPeople === "string" ? rawPeople.trim() : "";
++  const parsedPeople = /^\d+$/.test(peopleStr) ? Number(peopleStr) : NaN;
++  const requiredPeople =
++    Number.isSafeInteger(parsedPeople) && parsedPeople >= 1 ? parsedPeople : null;
+ 
+   if (requiredPeople === null) {
+-    addField(fields, "requiredPeople", "Số người cần phải là số nguyên từ 1 trở lên.");
++    fields.requiredPeople = ["Số người cần phải là số nguyên từ 1 trở lên."];
+   }
+   if (Object.keys(fields).length > 0) {
+-    return {
+-      status: "error",
+-      code: "VALIDATION_ERROR",
+-      message: "Vui lòng kiểm tra lại các trường được đánh dấu.",
+-      fields,
+-    };
++    return validationErrorState(fields);
+   }
+ 
+   try {
+diff --git a/frontend/src/components/task/task-action-payload.test.ts b/frontend/src/components/task/task-action-payload.test.ts
+new file mode 100644
+index 0000000..8f63927
+--- /dev/null
++++ b/frontend/src/components/task/task-action-payload.test.ts
+@@ -0,0 +1,282 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++import {
++  validateTaskCreateInput,
++  validateTaskUpdateInput,
++} from "@/lib/task/validation";
++import {
++  prepareCreateTaskPayload,
++  prepareUpdateTaskPayload,
++} from "./task-action-payload";
++
++const VALID_UUID_1 = "11111111-1111-4111-8111-111111111111";
++const VALID_UUID_2 = "22222222-2222-4222-8222-222222222222";
++
++function baseCreateForm(overrides: Record<string, string | null> = {}): FormData {
++  const fd = new FormData();
++  const entries: Record<string, string | null> = {
++    teamId: VALID_UUID_1,
++    accountableUserId: VALID_UUID_2,
++    title: "Kiểm thử C34-08",
++    priority: "MEDIUM",
++    deadlineAt: "2027-01-01T03:30:00.000Z",
++    deadlineType: "FLEXIBLE",
++    assignmentMode: "DIRECT",
++    requiredPeople: "1",
++    ...overrides,
++  };
++  for (const [k, v] of Object.entries(entries)) {
++    if (v !== null) fd.set(k, v);
++  }
++  return fd;
++}
++
++function baseUpdateForm(overrides: Record<string, string | null> = {}): FormData {
++  const fd = new FormData();
++  const entries: Record<string, string | null> = {
++    expectedVersion: "2",
++    title: "Kiểm thử cập nhật C34-08",
++    priority: "MEDIUM",
++    deadlineAt: "2027-01-01T03:30:00.000Z",
++    initialDeadlineAt: "2027-01-01T03:30:00.000Z",
++    deadlineType: "FLEXIBLE",
++    ...overrides,
++  };
++  for (const [k, v] of Object.entries(entries)) {
++    if (v !== null) fd.set(k, v);
++  }
++  return fd;
++}
++
++test("C34-08 Create: description 10.000 emoji được nhận, 10.001 bị từ chối", () => {
++  const exact10k = "🚀".repeat(10000);
++  const okRes = prepareCreateTaskPayload(baseCreateForm({ description: exact10k }));
++  assert.equal(okRes.ok, true);
++  if (okRes.ok) {
++    assert.equal(okRes.input.description, exact10k);
++    assert.equal(validateTaskCreateInput(okRes.input).ok, true);
++  }
++
++  const over10k = "🚀".repeat(10001);
++  const failRes = prepareCreateTaskPayload(baseCreateForm({ description: over10k }));
++  assert.equal(failRes.ok, false);
++  if (!failRes.ok) {
++    assert.ok(failRes.fields.description?.length);
++  }
++});
++
++test("C34-08 Create & Patch: giữ nguyên khoảng trắng đầu/cuối, xuống dòng và chuỗi chỉ khoảng trắng", () => {
++  const padded = "  dòng 1\n  dòng 2  ";
++  const createPadded = prepareCreateTaskPayload(baseCreateForm({ description: padded }));
++  assert.equal(createPadded.ok, true);
++  if (createPadded.ok) {
++    assert.equal(createPadded.input.description, padded);
++  }
++
++  const whitespaceOnly = "   \n  \t ";
++  const createWs = prepareCreateTaskPayload(baseCreateForm({ description: whitespaceOnly }));
++  assert.equal(createWs.ok, true);
++  if (createWs.ok) {
++    assert.equal(createWs.input.description, whitespaceOnly);
++  }
++
++  const updateWs = prepareUpdateTaskPayload(baseUpdateForm({ description: whitespaceOnly }));
++  assert.equal(updateWs.ok, true);
++  if (updateWs.ok) {
++    assert.equal(updateWs.input.description, whitespaceOnly);
++    assert.equal(validateTaskUpdateInput(updateWs.input).ok, true);
++  }
++});
++
++test("C34-08 Create: ô description trống hoặc omitted vẫn bỏ qua trường description", () => {
++  const emptyCreate = prepareCreateTaskPayload(baseCreateForm({ description: "" }));
++  assert.equal(emptyCreate.ok, true);
++  if (emptyCreate.ok) {
++    assert.equal("description" in emptyCreate.input, false);
++    assert.equal(validateTaskCreateInput(emptyCreate.input).ok, true);
++  }
++
++  const omittedCreate = prepareCreateTaskPayload(baseCreateForm({ description: null }));
++  assert.equal(omittedCreate.ok, true);
++  if (omittedCreate.ok) {
++    assert.equal("description" in omittedCreate.input, false);
++  }
++});
++
++test("C34-08 Patch: xóa hết description gửi null, omitted giữ undefined, sửa trường khác không đổi description", () => {
++  const cleared = prepareUpdateTaskPayload(baseUpdateForm({ description: "" }));
++  assert.equal(cleared.ok, true);
++  if (cleared.ok) {
++    assert.equal(cleared.input.description, null);
++    const validated = validateTaskUpdateInput(cleared.input);
++    assert.equal(validated.ok, true);
++    if (validated.ok) assert.equal(validated.value.description, null);
++  }
++
++  const omitted = prepareUpdateTaskPayload(baseUpdateForm({ description: null }));
++  assert.equal(omitted.ok, true);
++  if (omitted.ok) {
++    assert.equal("description" in omitted.input, false);
++    const validated = validateTaskUpdateInput(omitted.input);
++    assert.equal(validated.ok, true);
++    if (validated.ok) assert.equal("description" in validated.value, false);
++  }
++
++  // Sửa priority khi description có khoảng trắng đầu/cuối -> description giữ nguyên
++  const savedDesc = "  mô tả giữ nguyên  ";
++  const editPriority = prepareUpdateTaskPayload(
++    baseUpdateForm({ priority: "HIGH", description: savedDesc }),
++  );
++  assert.equal(editPriority.ok, true);
++  if (editPriority.ok) {
++    assert.equal(editPriority.input.priority, "HIGH");
++    assert.equal(editPriority.input.description, savedDesc);
++  }
++});
++
++test("C34-08 Patch: description 10.000 được nhận, 10.001 bị từ chối", () => {
++  const okRes = prepareUpdateTaskPayload(baseUpdateForm({ description: "a".repeat(10000) }));
++  assert.equal(okRes.ok, true);
++
++  const failRes = prepareUpdateTaskPayload(baseUpdateForm({ description: "a".repeat(10001) }));
++  assert.equal(failRes.ok, false);
++  if (!failRes.ok) {
++    assert.ok(failRes.fields.description?.length);
++  }
++});
++
++test("C34-08 Reason: trim trước khi kiểm độ dài và gửi; 2.000 emoji hợp lệ, 2.001 bị từ chối", () => {
++  const reason2kPadded = `   ${"🎯".repeat(2000)}   `;
++  const okRes = prepareUpdateTaskPayload(baseUpdateForm({ reason: reason2kPadded }));
++  assert.equal(okRes.ok, true);
++  if (okRes.ok) {
++    assert.equal(okRes.input.reason, "🎯".repeat(2000));
++    assert.equal(validateTaskUpdateInput(okRes.input).ok, true);
++  }
++
++  const reason2001 = `  ${"🎯".repeat(2001)}  `;
++  const failRes = prepareUpdateTaskPayload(baseUpdateForm({ reason: reason2001 }));
++  assert.equal(failRes.ok, false);
++  if (!failRes.ok) {
++    assert.ok(failRes.fields.reason?.length);
++  }
++});
++
++test("C34-08 Reason: reason chỉ có khoảng trắng không được gửi lên payload", () => {
++  const wsReason = prepareUpdateTaskPayload(baseUpdateForm({ reason: "   \t\n  " }));
++  assert.equal(wsReason.ok, true);
++  if (wsReason.ok) {
++    assert.equal("reason" in wsReason.input, false);
++  }
++
++  // Lớp validation cũng chặn reason trắng nếu được truyền trực tiếp
++  const direct = validateTaskUpdateInput({ expectedVersion: 2, reason: "   " });
++  assert.equal(direct.ok, false);
++  if (!direct.ok) {
++    assert.ok(direct.fields.reason?.length);
++  }
++});
++
++async function submitMultipart(form: FormData): Promise<FormData> {
++  return new Request("http://localhost/task-form-test", {
++    method: "POST",
++    body: form,
++  }).formData();
++}
++
++function setText(form: FormData, name: string, value: string): void {
++  form.set(name, value);
++  form.set(`${name}Json`, JSON.stringify(value));
++}
++
++test("C34-08 multipart: Create/Patch nhận đúng 10.000 ký tự có LF, không bị CRLF đẩy quá biên", async () => {
++  const description = `${"😀".repeat(9998)}\nb`;
++  for (const [form, prepare, validate] of [
++    [baseCreateForm(), prepareCreateTaskPayload, validateTaskCreateInput],
++    [baseUpdateForm(), prepareUpdateTaskPayload, validateTaskUpdateInput],
++  ] as const) {
++    setText(form, "description", description);
++    const submitted = await submitMultipart(form);
++    assert.equal(Array.from(submitted.get("description") as string).length, 10001);
++    const prepared = prepare(submitted);
++    assert.equal(prepared.ok, true);
++    if (prepared.ok) {
++      assert.equal(prepared.input.description, description);
++      const validated = validate(prepared.input);
++      assert.equal(validated.ok, true);
++      if (validated.ok) assert.equal(validated.value.description, description);
++    }
++  }
++});
++
++test("C34-08 multipart: description có LF vượt 10.000 bị từ chối cả Create/Patch", async () => {
++  for (const [form, prepare] of [
++    [baseCreateForm(), prepareCreateTaskPayload],
++    [baseUpdateForm(), prepareUpdateTaskPayload],
++  ] as const) {
++    setText(form, "description", `${"😀".repeat(9999)}\nb`);
++    const result = prepare(await submitMultipart(form));
++    assert.equal(result.ok, false);
++    if (!result.ok) assert.ok(result.fields.description);
++  }
++});
++
++test("C34-08 multipart: reason 2.000 sau trim có LF được nhận, 2.001 bị từ chối", async () => {
++  for (const [length, expectedOk] of [[2000, true], [2001, false]] as const) {
++    const reason = `${"🎯".repeat(length - 2)}\nb`;
++    const form = baseUpdateForm();
++    setText(form, "reason", `  ${reason}  `);
++    const result = prepareUpdateTaskPayload(await submitMultipart(form));
++    assert.equal(result.ok, expectedOk);
++    if (result.ok) {
++      assert.equal(result.input.reason, reason);
++      const validated = validateTaskUpdateInput(result.input);
++      assert.equal(validated.ok, true);
++      if (validated.ok) assert.equal(validated.value.reason, reason);
++    } else {
++      assert.ok(result.fields.reason);
++    }
++  }
++});
++
++test("C34-08 multipart: sửa priority giữ nguyên description LF/CRLF cũ, khoảng trắng và ký tự JSON", async () => {
++  for (const description of [
++    '  LF: "quoted" \\ path\n  next\t  ',
++    '  CRLF: "quoted" \\ path\r\n  next\t  ',
++    "  \n\t  ",
++  ]) {
++    const form = baseUpdateForm({ priority: "HIGH" });
++    setText(form, "description", description);
++    const result = prepareUpdateTaskPayload(await submitMultipart(form));
++    assert.equal(result.ok, true);
++    if (result.ok) {
++      assert.equal(result.input.priority, "HIGH");
++      assert.equal(result.input.description, description);
++    }
++  }
++});
++
++test("C34-08 multipart: description trống vẫn optional khi Create và null khi Patch", async () => {
++  const createForm = baseCreateForm();
++  setText(createForm, "description", "");
++  const create = prepareCreateTaskPayload(await submitMultipart(createForm));
++  assert.equal(create.ok, true);
++  if (create.ok) assert.equal("description" in create.input, false);
++  const updateForm = baseUpdateForm();
++  setText(updateForm, "description", "");
++  const update = prepareUpdateTaskPayload(await submitMultipart(updateForm));
++  assert.equal(update.ok, true);
++  if (update.ok) assert.equal(update.input.description, null);
++});
++
++test("C34-08 multipart: envelope sai kiểu hoặc JSON hỏng báo lỗi đúng trường", async () => {
++  for (const field of ["description", "reason"]) {
++    for (const value of ["{", "null", "[]", "123"]) {
++      const form = baseUpdateForm({ [field]: "fallback must not be used" });
++      form.set(`${field}Json`, value);
++      const result = prepareUpdateTaskPayload(await submitMultipart(form));
++      assert.equal(result.ok, false);
++      if (!result.ok) assert.ok(result.fields[field]);
++    }
++  }
++});
+diff --git a/frontend/src/components/task/task-action-payload.ts b/frontend/src/components/task/task-action-payload.ts
+new file mode 100644
+index 0000000..ba3bb5f
+--- /dev/null
++++ b/frontend/src/components/task/task-action-payload.ts
+@@ -0,0 +1,303 @@
++import type {
++  TaskAssignmentMode,
++  TaskCreateInput,
++  TaskDeadlineType,
++  TaskPriority,
++  TaskUpdateInput,
++} from "@/lib/task/types";
++
++export const DESCRIPTION_MAX_UNICODE = 10000;
++export const REASON_MAX_UNICODE = 2000;
++
++const PRIORITIES = new Set(["LOW", "MEDIUM", "HIGH", "CRITICAL"]);
++const ASSIGNMENT_MODES = new Set(["DIRECT", "OPEN_WORK"]);
++const DEADLINE_TYPES = new Set(["FIXED", "FLEXIBLE"]);
++
++export function unicodeLength(value: string): number {
++  return Array.from(value).length;
++}
++
++function text(formData: FormData, name: string): string {
++  const value = formData.get(name);
++  return typeof value === "string" ? value.trim() : "";
++}
++
++function rawString(
++  formData: FormData,
++  name: string,
++  fields: Record<string, string[]>,
++): string | undefined {
++  // HTML multipart normalizes textarea newlines to CRLF. The form also sends
++  // a JSON string so we can validate and forward the exact React state,
++  // including existing CRLF content when only another field was edited.
++  const encodedName = `${name}Json`;
++  if (formData.has(encodedName)) {
++    const encoded = formData.get(encodedName);
++    if (typeof encoded === "string") {
++      try {
++        const decoded: unknown = JSON.parse(encoded);
++        if (typeof decoded === "string") return decoded;
++      } catch {
++        // Reject a malformed envelope instead of falling back to changed text.
++      }
++    }
++    addField(fields, name, "Nội dung không hợp lệ. Vui lòng tải lại biểu mẫu.");
++    return undefined;
++  }
++  if (!formData.has(name)) return undefined;
++  const value = formData.get(name);
++  return typeof value === "string" ? value : "";
++}
++
++function list(formData: FormData, name: string): string[] {
++  return formData
++    .getAll(name)
++    .filter((value): value is string => typeof value === "string")
++    .map((value) => value.trim())
++    .filter(Boolean);
++}
++
++function positiveInt(value: string): number | null {
++  if (!/^\d+$/.test(value)) return null;
++  const parsed = Number(value);
++  return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : null;
++}
++
++function effortValue(value: string): number | null | undefined {
++  if (!value) return null;
++  if (!/^\d+(\.\d{1,2})?$/.test(value)) return undefined;
++  const parsed = Number(value);
++  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 999999.99) return undefined;
++  return parsed;
++}
++
++function addField(
++  fields: Record<string, string[]>,
++  name: string,
++  message: string,
++): void {
++  fields[name] = [...(fields[name] ?? []), message];
++}
++
++function parseTitle(formData: FormData, fields: Record<string, string[]>): string {
++  const title = text(formData, "title");
++  if (!title) {
++    addField(fields, "title", "Nhập tiêu đề công việc.");
++  } else if (unicodeLength(title) > 200) {
++    addField(fields, "title", "Tiêu đề không được vượt quá 200 ký tự.");
++  }
++  return title;
++}
++
++function parseCreateDescription(
++  formData: FormData,
++  fields: Record<string, string[]>,
++): string | undefined {
++  const raw = rawString(formData, "description", fields);
++  if (raw === undefined || raw === "") return undefined;
++  if (unicodeLength(raw) > DESCRIPTION_MAX_UNICODE) {
++    addField(fields, "description", "Mô tả không được vượt quá 10.000 ký tự.");
++    return undefined;
++  }
++  return raw;
++}
++
++function parseUpdateDescription(
++  formData: FormData,
++  fields: Record<string, string[]>,
++): string | null | undefined {
++  const raw = rawString(formData, "description", fields);
++  if (raw === undefined) return undefined;
++  if (raw === "") return null;
++  if (unicodeLength(raw) > DESCRIPTION_MAX_UNICODE) {
++    addField(fields, "description", "Mô tả không được vượt quá 10.000 ký tự.");
++    return undefined;
++  }
++  return raw;
++}
++
++function parseTrimmedReason(
++  formData: FormData,
++  fields: Record<string, string[]>,
++): string | undefined {
++  const raw = rawString(formData, "reason", fields);
++  if (raw === undefined) return undefined;
++  const trimmed = raw.trim();
++  if (!trimmed) return undefined;
++  if (unicodeLength(trimmed) > REASON_MAX_UNICODE) {
++    addField(
++      fields,
++      "reason",
++      "Lý do không được vượt quá 2.000 ký tự (không tính khoảng trắng đầu và cuối).",
++    );
++    return undefined;
++  }
++  return trimmed;
++}
++
++function parsePriority(
++  formData: FormData,
++  fields: Record<string, string[]>,
++): TaskPriority {
++  const value = text(formData, "priority");
++  if (!PRIORITIES.has(value)) {
++    addField(fields, "priority", "Chọn mức ưu tiên hợp lệ.");
++    return "MEDIUM";
++  }
++  return value as TaskPriority;
++}
++
++function parseDeadlineType(
++  formData: FormData,
++  fields: Record<string, string[]>,
++): TaskDeadlineType {
++  const value = text(formData, "deadlineType");
++  if (!DEADLINE_TYPES.has(value)) {
++    addField(fields, "deadlineType", "Chọn loại hạn hợp lệ.");
++    return "FLEXIBLE";
++  }
++  return value as TaskDeadlineType;
++}
++
++function parseAssignmentMode(
++  formData: FormData,
++  fields: Record<string, string[]>,
++): TaskAssignmentMode {
++  const value = text(formData, "assignmentMode");
++  if (!ASSIGNMENT_MODES.has(value)) {
++    addField(fields, "assignmentMode", "Chọn hình thức nhận việc hợp lệ.");
++    return "DIRECT";
++  }
++  return value as TaskAssignmentMode;
++}
++
++function parseDeadline(formData: FormData, fields: Record<string, string[]>): string {
++  const value = text(formData, "deadlineAt");
++  if (!value) {
++    addField(fields, "deadlineAt", "Chọn hạn hoàn thành.");
++    return "";
++  }
++  const date = new Date(value);
++  if (Number.isNaN(date.getTime())) {
++    addField(fields, "deadlineAt", "Hạn hoàn thành không hợp lệ.");
++    return "";
++  }
++  return date.toISOString();
++}
++
++export function parseExpectedVersion(
++  formData: FormData,
++  fields: Record<string, string[]>,
++): number {
++  const value = positiveInt(text(formData, "expectedVersion"));
++  if (value === null) {
++    addField(fields, "expectedVersion", "Phiên bản dữ liệu không hợp lệ.");
++    return 0;
++  }
++  return value;
++}
++
++export function prepareCreateTaskPayload(
++  formData: FormData,
++): { ok: true; input: TaskCreateInput } | { ok: false; fields: Record<string, string[]> } {
++  const fields: Record<string, string[]> = {};
++  const teamId = text(formData, "teamId");
++  const accountableUserId = text(formData, "accountableUserId");
++  const title = parseTitle(formData, fields);
++  const description = parseCreateDescription(formData, fields);
++  const priority = parsePriority(formData, fields);
++  const deadlineAt = parseDeadline(formData, fields);
++  const deadlineType = parseDeadlineType(formData, fields);
++  const assignmentMode = parseAssignmentMode(formData, fields);
++  const requiredPeople = positiveInt(text(formData, "requiredPeople"));
++  const effort = effortValue(text(formData, "effortEstimateHours"));
++
++  if (!teamId) addField(fields, "teamId", "Chọn nhóm phụ trách.");
++  if (!accountableUserId) addField(fields, "accountableUserId", "Chọn người phê duyệt (A).");
++  if (requiredPeople === null) {
++    addField(fields, "requiredPeople", "Số người cần phải là số nguyên từ 1 trở lên.");
++  }
++  if (effort === undefined) {
++    addField(
++      fields,
++      "effortEstimateHours",
++      "Ước lượng phải là số không âm, tối đa 2 chữ số thập phân.",
++    );
++  }
++
++  if (Object.keys(fields).length > 0) {
++    return { ok: false, fields };
++  }
++
++  return {
++    ok: true,
++    input: {
++      teamId,
++      title,
++      ...(description === undefined ? {} : { description }),
++      accountableUserId,
++      priority,
++      deadlineAt,
++      deadlineType,
++      ...(effort === null ? {} : { effortEstimateHours: effort }),
++      requiredPeople: requiredPeople as number,
++      assignmentMode,
++      ...(list(formData, "requiredRoleIds").length
++        ? { requiredRoleIds: list(formData, "requiredRoleIds") }
++        : {}),
++      ...(list(formData, "requiredSkillIds").length
++        ? { requiredSkillIds: list(formData, "requiredSkillIds") }
++        : {}),
++    },
++  };
++}
++
++export function prepareUpdateTaskPayload(
++  formData: FormData,
++): { ok: true; input: TaskUpdateInput } | { ok: false; fields: Record<string, string[]> } {
++  const fields: Record<string, string[]> = {};
++  const expectedVersion = parseExpectedVersion(formData, fields);
++  const title = parseTitle(formData, fields);
++  const description = parseUpdateDescription(formData, fields);
++  const priority = parsePriority(formData, fields);
++  const deadlineAt = parseDeadline(formData, fields);
++  const initialDeadlineAt = text(formData, "initialDeadlineAt");
++  const deadlineType = parseDeadlineType(formData, fields);
++  const effort = effortValue(text(formData, "effortEstimateHours"));
++  const reason = parseTrimmedReason(formData, fields);
++
++  if (effort === undefined) {
++    addField(
++      fields,
++      "effortEstimateHours",
++      "Ước lượng phải là số không âm, tối đa 2 chữ số thập phân.",
++    );
++  }
++  if (Object.keys(fields).length > 0) {
++    return { ok: false, fields };
++  }
++
++  let deadlineUnchanged = false;
++  if (initialDeadlineAt && deadlineAt) {
++    const initialParsed = new Date(initialDeadlineAt);
++    if (!Number.isNaN(initialParsed.getTime())) {
++      deadlineUnchanged = initialParsed.toISOString() === deadlineAt;
++    }
++  }
++
++  return {
++    ok: true,
++    input: {
++      expectedVersion,
++      title,
++      ...(description === undefined ? {} : { description }),
++      priority,
++      ...(deadlineUnchanged ? {} : { deadlineAt }),
++      deadlineType,
++      effortEstimateHours: effort ?? null,
++      requiredRoleIds: list(formData, "requiredRoleIds"),
++      requiredSkillIds: list(formData, "requiredSkillIds"),
++      ...(reason === undefined ? {} : { reason }),
++    },
++  };
++}
+diff --git a/frontend/src/components/task/task-form.tsx b/frontend/src/components/task/task-form.tsx
+index b0caff8..2ec2629 100644
+--- a/frontend/src/components/task/task-form.tsx
++++ b/frontend/src/components/task/task-form.tsx
+@@ -186,6 +186,9 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
+         next.requiredPeople = ["Số người cần phải là số nguyên từ 1 trở lên."];
+       }
+     }
++    if (Array.from(description).length > 10000) {
++      next.description = ["Mô tả không được vượt quá 10.000 ký tự."];
++    }
+     if (effort && !/^\d+(\.\d{1,2})?$/.test(effort)) {
+       next.effortEstimateHours = [
+         "Ước lượng phải là số không âm, tối đa 2 chữ số thập phân.",
+@@ -199,8 +202,13 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
+       const timeChanged = deadlineIso !== initialDeadlineIso;
+       const needsReason =
+         typeChanged || (timeChanged && (initialDeadlineType === "FIXED" || deadlineType === "FIXED"));
+-      if (needsReason && !reason.trim()) {
++      const trimmedReason = reason.trim();
++      if (needsReason && !trimmedReason) {
+         next.reason = ["Nhập lý do khi đổi loại hạn hoặc đổi thời điểm hạn Cố định."];
++      } else if (trimmedReason && Array.from(trimmedReason).length > 2000) {
++        next.reason = [
++          "Lý do không được vượt quá 2.000 ký tự (không tính khoảng trắng đầu và cuối).",
++        ];
+       }
+     }
+     return next;
+@@ -252,9 +260,8 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
+           <div>
+             <strong>Công việc mới bắt đầu ở trạng thái Chờ thực hiện</strong>
+             <p>
+-              Hệ thống luôn tạo task với tiến độ 0% và đúng một người phê duyệt (A). Luồng
+-              giao việc/nhận việc được xử lý ở màn hình riêng; biểu mẫu này chỉ lưu hình
+-              thức nhận việc.
++              Tiến độ ban đầu là 0%. Chọn nhóm, người phê duyệt (A) và hình thức nhận việc;
++              việc phân công người thực hiện được xử lý sau khi tạo công việc.
+             </p>
+           </div>
+         </div>
+@@ -351,7 +358,7 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
+                       ? "Không tải được danh sách Manager của nhóm"
+                       : managers.length
+                         ? "Chọn người phê duyệt"
+-                        : "Nhóm chưa có Manager ACTIVE"}
++                        : "Nhóm chưa có Manager đang hoạt động"}
+                 </option>
+                 {managers.map((manager) => (
+                   <option value={manager.userId} key={`${manager.teamId}-${manager.userId}`}>
+@@ -366,11 +373,11 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
+                 </p>
+               ) : teamId && managers.length === 0 ? (
+                 <p className="field-hint-error">
+-                  Nhóm này hiện chưa có Manager đang hoạt động (ACTIVE) để chọn làm người phê duyệt.
++                  Nhóm này chưa có Manager đang hoạt động để chọn làm người phê duyệt.
+                 </p>
+               ) : (
+                 <span className="field-hint">
+-                  A phải là Manager ACTIVE của workspace và thành viên ACTIVE của nhóm.
++                  Người phê duyệt phải là Manager đang hoạt động trong workspace và trong nhóm phụ trách.
+                 </span>
+               )}
+             </label>
+@@ -392,7 +399,7 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
+             <span className="field-hint">
+               {deadlineIso
+                 ? `Đã chọn: ${formatDateTimeVn(deadlineIso)}`
+-                : "Chọn ngày và giờ theo giờ Việt Nam (Asia/Ho_Chi_Minh)."}
++                : "Chọn ngày và giờ theo giờ Việt Nam."}
+             </span>
+           </label>
+ 
+@@ -522,16 +529,21 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
+ 
+           <label className="field field-wide">
+             Mô tả công việc
++            <input type="hidden" name="descriptionJson" value={JSON.stringify(description)} />
+             <textarea
+               name="description"
+               rows={4}
+-              maxLength={10000}
+               value={description}
+-              onChange={(event) => setDescription(event.target.value)}
++              onChange={(event) => {
++                setDescription(event.target.value);
++                clearLocal("description");
++              }}
++              aria-invalid={Boolean(fieldErrors("description"))}
+               placeholder="Mô tả kết quả đầu ra cần đạt để người phê duyệt (A) nghiệm thu."
+               disabled={pending}
+             />
+-            <span className="field-hint">Tối đa 10.000 ký tự.</span>
++            <FieldErrors messages={fieldErrors("description")} />
++            <span className="field-hint">Mô tả tối đa 10.000 ký tự.</span>
+           </label>
+         </div>
+       </div>
+@@ -543,7 +555,7 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
+           <span className="step-number">2</span>
+           <div>
+             <h2>Yêu cầu chuyên môn</h2>
+-            <p>Role và skill chỉ để tham khảo mức phù hợp, không cấp quyền hệ thống.</p>
++            <p>Vai trò chuyên môn và kỹ năng giúp đánh giá mức phù hợp với công việc.</p>
+           </div>
+         </div>
+ 
+@@ -683,21 +695,22 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
+                   </div>
+                   <label className="field">
+                     Lý do điều chỉnh{needsReason ? " (bắt buộc)" : " (không bắt buộc lần này)"}
++                    <input type="hidden" name="reasonJson" value={JSON.stringify(reason)} />
+                     <textarea
+                       name="reason"
+                       rows={3}
+-                      maxLength={2000}
+                       value={reason}
+                       onChange={(event) => {
+                         setReason(event.target.value);
+                         clearLocal("reason");
+                       }}
++                      aria-invalid={Boolean(fieldErrors("reason"))}
+                       placeholder="Ghi rõ lý do điều chỉnh hạn hoàn thành hoặc loại hạn."
+                       disabled={pending}
+                     />
+                     <FieldErrors messages={fieldErrors("reason")} />
+                     <span className="field-hint">
+-                      {hintParts.join(" ") || "Chưa có thay đổi hạn nào cần giải trình."}
++                      {hintParts.join(" ") || "Chưa có thay đổi hạn nào cần giải trình."} Lý do tối đa 2.000 ký tự, không tính khoảng trắng đầu và cuối.
+                     </span>
+                   </label>
+                 </div>
+diff --git a/frontend/src/components/team/skill-editor.tsx b/frontend/src/components/team/skill-editor.tsx
+index eec3f5a..2527bf6 100644
+--- a/frontend/src/components/team/skill-editor.tsx
++++ b/frontend/src/components/team/skill-editor.tsx
+@@ -141,7 +141,7 @@ function SkillEditorForm({
+       <div className="team-skill-toolbar">
+         <div>
+           <p className="eyebrow">TẬP KỸ NĂNG CỦA TÔI</p>
+-          <h2>Nhãn năng lực, không phải quyền hệ thống</h2>
++          <h2>Chọn kỹ năng của bạn</h2>
+         </div>
+         <div className="team-skill-count">
+           <TeamPill tone={selected.length === 0 ? "neutral" : "info"}>{selected.length} kỹ năng</TeamPill>
+@@ -214,7 +214,7 @@ function SkillEditorForm({
+ 
+       <div className="team-skill-footer">
+         <p className="helper-note">
+-          Tập rỗng vẫn hợp lệ: bạn có thể bỏ chọn tất cả nếu hiện chưa có kỹ năng phù hợp.
++          Kỹ năng mô tả chuyên môn của bạn, không thay đổi quyền truy cập.
+         </p>
+         <button
+           type="button"
