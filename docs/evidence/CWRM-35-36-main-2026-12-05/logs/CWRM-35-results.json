@@ -1,0 +1,80 @@
+{
+  "sha": "be40b92424238421f99264344dd97ab81f237b5c",
+  "generatedAt": "2026-12-05T03:05:35.076Z",
+  "summary": {
+    "total": 8,
+    "pass": 8,
+    "fail": 0
+  },
+  "results": [
+    {
+      "id": "35-01",
+      "name": "Invitation gửi và chấp nhận từ UI, membership/audit",
+      "status": "PASS",
+      "evidence": {
+        "user": "1931815e-65a1-4a35-b312-ef426e57a7ba"
+      }
+    },
+    {
+      "id": "35-02",
+      "name": "Từ chối lời mời, không phát sinh membership",
+      "status": "PASS",
+      "evidence": {
+        "invitationStatus": "DECLINED"
+      }
+    },
+    {
+      "id": "35-03",
+      "name": "Tạo Team, thêm Member và gán Main Role qua UI",
+      "status": "PASS",
+      "evidence": {
+        "teamId": "a168553b-1f2e-42f4-8dc1-14c3fd4f6c49",
+        "mainRole": "Designer"
+      }
+    },
+    {
+      "id": "35-04",
+      "name": "Member chỉ thấy Team mình tham gia, không có quản trị",
+      "status": "PASS",
+      "evidence": {
+        "visibleTeams": 1
+      }
+    },
+    {
+      "id": "35-05",
+      "name": "My Skills: lưu và xóa hết Skill, version PostgreSQL",
+      "status": "PASS",
+      "evidence": {
+        "savedSkills": 0,
+        "versionDelta": 2
+      }
+    },
+    {
+      "id": "35-06",
+      "name": "Capacity: chưa khai báo, khai 24h và Manager duyệt 20h",
+      "status": "PASS",
+      "evidence": {
+        "declared": 24,
+        "approved": 20
+      }
+    },
+    {
+      "id": "35-07",
+      "name": "Capacity khai lại 0 giữ giá trị đã duyệt cũ; duyệt 0 hợp lệ",
+      "status": "PASS",
+      "evidence": {
+        "approved": 0
+      }
+    },
+    {
+      "id": "35-08",
+      "name": "ACL API và stale Main Role 409 không ghi đè",
+      "status": "PASS",
+      "evidence": {
+        "memberCreate": 403,
+        "staleUpdate": 409
+      }
+    }
+  ],
+  "pageErrors": []
+}

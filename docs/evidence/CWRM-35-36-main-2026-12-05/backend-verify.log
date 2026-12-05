@@ -1,0 +1,45 @@
+
+> cwrm-backend@0.1.0 typecheck
+> tsc --noEmit
+
+
+> cwrm-backend@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 D:/N23DCCN155- Dang Van Hiep/HK7/Quản lý dự án phần mềm/CWRM-platform/backend
+
+[Nest] 31016  - 12/05/2026, 9:58:53 AM    WARN [HealthController] Health check không truy vấn được cơ sở dữ liệu: lỗi kết nối nội bộ
+
+ Test Files  9 passed (9)
+      Tests  79 passed (79)
+   Start at  09:58:51
+   Duration  1.45s (transform 512ms, setup 0ms, import 5.59s, tests 164ms, environment 1ms)
+
+
+> cwrm-backend@0.1.0 test:e2e
+> vitest run --config ./vitest.config.e2e.ts
+
+
+ RUN  v4.1.12 D:/N23DCCN155- Dang Van Hiep/HK7/Quản lý dự án phần mềm/CWRM-platform/backend
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  09:58:54
+   Duration  2.30s (transform 525ms, setup 0ms, import 1.78s, tests 284ms, environment 0ms)
+
+
+> cwrm-backend@0.1.0 prebuild
+> prisma generate
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+
+✔ Generated Prisma Client (7.10.1) to .\src\generated\prisma in 298ms
+
+
+> cwrm-backend@0.1.0 build
+> nest build
+

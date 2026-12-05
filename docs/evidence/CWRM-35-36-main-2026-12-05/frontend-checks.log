@@ -1,0 +1,189 @@
+
+> frontend@0.1.0 lint
+> eslint
+
+
+> frontend@0.1.0 test
+> node --experimental-transform-types --import ./scripts/register-ts.mjs --test src/lib/task/task.test.ts src/components/task/task-form-state.test.ts src/components/task/task-action-payload.test.ts src/components/task/workspace-options.test.ts src/lib/team/server.test.ts
+
+(node:3748) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ C34-08 Create: description 10.000 emoji được nhận, 10.001 bị từ chối (40.1638ms)
+✔ C34-08 Create & Patch: giữ nguyên khoảng trắng đầu/cuối, xuống dòng và chuỗi chỉ khoảng trắng (1.2961ms)
+✔ C34-08 Create: ô description trống hoặc omitted vẫn bỏ qua trường description (0.809ms)
+✔ C34-08 Patch: xóa hết description gửi null, omitted giữ undefined, sửa trường khác không đổi description (0.9027ms)
+✔ C34-08 Patch: description 10.000 được nhận, 10.001 bị từ chối (0.6429ms)
+✔ C34-08 Reason: trim trước khi kiểm độ dài và gửi; 2.000 emoji hợp lệ, 2.001 bị từ chối (0.549ms)
+✔ C34-08 Reason: reason chỉ có khoảng trắng không được gửi lên payload (0.356ms)
+✔ C34-08 multipart: Create/Patch nhận đúng 10.000 ký tự có LF, không bị CRLF đẩy quá biên (13.0364ms)
+✔ C34-08 multipart: description có LF vượt 10.000 bị từ chối cả Create/Patch (6.2635ms)
+✔ C34-08 multipart: reason 2.000 sau trim có LF được nhận, 2.001 bị từ chối (3.2146ms)
+✔ C34-08 multipart: sửa priority giữ nguyên description LF/CRLF cũ, khoảng trắng và ký tự JSON (3.5021ms)
+✔ C34-08 multipart: description trống vẫn optional khi Create và null khi Patch (2.9692ms)
+✔ C34-08 multipart: envelope sai kiểu hoặc JSON hỏng báo lỗi đúng trường (6.6873ms)
+(node:3748) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3748) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/N23DCCN155-%20Dang%20Van%20Hiep/HK7/Qu%E1%BA%A3n%20l%C3%BD%20d%E1%BB%B1%20%C3%A1n%20ph%E1%BA%A7n%20m%E1%BB%81m/CWRM-platform/frontend/src/components/task/task-action-payload.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\package.json.
+(node:2496) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FE36-05: mở lại form sau save (không F5) phải khởi tạo từ snapshot mới nhất (2.6544ms)
+✔ FE36-05: nhiều lượt edit liên tiếp không F5 — trường không chỉnh không bị ghi đè cũ (0.3537ms)
+✔ FE36-05: cùng version thì key ổn định để không xóa bản nhập đang dở (0.218ms)
+✔ FE36-05: effort null/undefined được biểu diễn là chuỗi rỗng, không phải 'null' (0.2179ms)
+✔ FE36-05: chế độ tạo mới dùng giá trị mặc định và fallback team/accountable (0.196ms)
+✔ FE36-01: bảo toàn role/skill đã lưu khi danh mục lỗi tải hoặc thiếu mục (0.2194ms)
+✔ CWRM-36: hiển thị và chuyển đổi hạn theo Asia/Ho_Chi_Minh qua ranh giới ngày/tháng/năm (0.7071ms)
+(node:2496) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2496) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/N23DCCN155-%20Dang%20Van%20Hiep/HK7/Qu%E1%BA%A3n%20l%C3%BD%20d%E1%BB%B1%20%C3%A1n%20ph%E1%BA%A7n%20m%E1%BB%81m/CWRM-platform/frontend/src/components/task/task-form-state.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\package.json.
+[workspace-options] Failed to load workspace teams: Error: Simulated page 2 failure
+    at requestFn (D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\src\components\task\workspace-options.test.ts:31:13)
+    at fetchAllCatalogPages (D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\src\components\task\workspace-options.ts:32:25)
+    at async Promise.all (index 0)
+    at async loadWorkspaceFormOptions (D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\src\components\task\workspace-options.ts:91:52)
+    at async TestContext.<anonymous> (D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\src\components\task\workspace-options.test.ts:36:18)
+    at async Test.run (node:internal/test_runner/test:1125:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+[workspace-options] Failed to load members for team team-broken: Error: Simulated page 2 member failure
+    at requestFn (D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\src\components\task\workspace-options.test.ts:69:13)
+    at fetchAllCatalogPages (D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\src\components\task\workspace-options.ts:32:25)
+    at async <anonymous> (D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\src\components\task\workspace-options.ts:123:29)
+    at async Promise.all (index 0)
+    at async loadWorkspaceFormOptions (D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\src\components\task\workspace-options.ts:121:3)
+    at async TestContext.<anonymous> (D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\src\components\task\workspace-options.test.ts:87:18)
+    at async Test.run (node:internal/test_runner/test:1125:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+(node:40144) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ page 2 error on teams catalog marks teamsFailed=true and omits partial page-1 teams (3.502ms)
+✔ page 2 error on team members marks team as failed and discards partial page-1 managers (1.4305ms)
+✔ hitting maxPages on teams sets teamsTruncated=true and omits partial teams list (1.1241ms)
+✔ hitting maxPages on team members adds team.id to failedTeamIds and omits partial accountableUsers (1.9481ms)
+(node:40144) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:40144) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/N23DCCN155-%20Dang%20Van%20Hiep/HK7/Qu%E1%BA%A3n%20l%C3%BD%20d%E1%BB%B1%20%C3%A1n%20ph%E1%BA%A7n%20m%E1%BB%81m/CWRM-platform/frontend/src/components/task/workspace-options.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\package.json.
+(node:19808) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ contract: hằng số miền giá trị theo đúng OpenAPI 0.3.3-draft (1.4456ms)
+✔ errors: TaskApiError đóng gói đầy đủ code, message và details (0.2742ms)
+✔ errors: readTaskResponse phân tích lỗi và thành công (4.3243ms)
+✔ validation: isUuid kiểm tra chính xác định dạng UUID (0.3084ms)
+✔ validation: isRfc3339DateTime kiểm tra ISO-8601 có cả giờ và múi giờ (0.3166ms)
+✔ validation: parseTaskListQuery hợp lệ và fallback workspaceCookie (0.6243ms)
+✔ validation: parseTaskListQuery từ chối tham số lạ, trùng hoặc giá trị sai (0.2535ms)
+✔ validation: taskListQueryToSearchParams chuyển đổi hai chiều nhất quán (0.1842ms)
+✔ validation: validateTaskCreateInput kiểm tra đầy đủ các trường và ràng buộc (0.6566ms)
+✔ validation: validateTaskUpdateInput chặn status/accountableUserId/openWork và kiểm expectedVersion (0.4643ms)
+✔ validation: validateRequiredPeopleInput kiểm tra số người và expectedVersion (0.2211ms)
+✔ route-helpers: taskJson, validationFailure và taskFailureResponse (3.701ms)
+✔ route-helpers: readJsonObject phân tích JSON an toàn (2.0296ms)
+✔ client: các hàm gọi proxy Next.js đúng đường dẫn, method và payload (1.5343ms)
+✔ backend: taskBackendRequest xử lý baseUrl, kết nối và lỗi contract từ backend (1.2458ms)
+✔ 422 FILTER_NOT_AVAILABLE: phân tích lỗi và chuyển tên bộ lọc sang tiếng Việt (0.3015ms)
+✔ permissions: quyền tạo/sửa Task không mặc định cho phép khi thiếu dữ liệu (0.1536ms)
+(node:19808) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19808) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/N23DCCN155-%20Dang%20Van%20Hiep/HK7/Qu%E1%BA%A3n%20l%C3%BD%20d%E1%BB%B1%20%C3%A1n%20ph%E1%BA%A7n%20m%E1%BB%81m/CWRM-platform/frontend/src/lib/task/task.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\package.json.
+(node:35500) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ normalizeMySkillsResponse: chấp nhận MySkillSet hợp lệ kể cả tập kỹ năng rỗng (1.5125ms)
+✔ normalizeMySkillsResponse: từ chối response thiếu version, thiếu skillIds hoặc dùng labelIds cũ (0.9659ms)
+✔ collectAllPages: tải đủ nhiều trang khi vượt quá 100 mục (0.5905ms)
+✔ collectAllPages: báo INVALID_API_RESPONSE khi total/trang bất thường hoặc vượt giới hạn trang (0.7069ms)
+✔ collectAllPages: báo INVALID_API_RESPONSE khi thiếu page/pageSize/total, page không khớp, total đổi hoặc items vượt pageSize (0.6788ms)
+✔ withPageQuery: nối query phân trang đúng khi path đã có hoặc chưa có query (0.1443ms)
+(node:35500) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35500) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/N23DCCN155-%20Dang%20Van%20Hiep/HK7/Qu%E1%BA%A3n%20l%C3%BD%20d%E1%BB%B1%20%C3%A1n%20ph%E1%BA%A7n%20m%E1%BB%81m/CWRM-platform/frontend/src/lib/team/server.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\N23DCCN155- Dang Van Hiep\HK7\Quản lý dự án phần mềm\CWRM-platform\frontend\package.json.
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 601.8861
+
+> frontend@0.1.0 build
+> next build --webpack
+
+▲ Next.js 16.4.6 (webpack)
+- Environments: .env.local
+✓ Running next.config.ts took 1063ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 6.8s
+  Running TypeScript ...
+  Finished TypeScript in 5.7s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/35) ...
+  Generating static pages using 15 workers (8/35) 
+  Generating static pages using 15 workers (17/35) 
+  Generating static pages using 15 workers (26/35) 
+✓ Generating static pages using 15 workers (35/35) in 1029ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/register
+├ ƒ /api/tasks
+├ ƒ /api/tasks/[taskId]
+├ ƒ /api/tasks/[taskId]/required-people
+├ ƒ /api/team/capacities/[userId]/approve
+├ ƒ /api/team/invitations
+├ ƒ /api/team/invitations/[invitationId]/accept
+├ ƒ /api/team/invitations/[invitationId]/decline
+├ ƒ /api/team/my-capacity
+├ ƒ /api/team/my-invitations
+├ ƒ /api/team/my-skills
+├ ƒ /api/team/overview
+├ ƒ /api/team/roles
+├ ƒ /api/team/skills
+├ ƒ /api/team/teams
+├ ƒ /api/team/teams/[teamId]/members
+├ ƒ /api/team/teams/[teamId]/members/[userId]
+├ ƒ /api/team/teams/[teamId]/members/[userId]/main-role
+├ ƒ /api/workspaces
+├ ƒ /api/workspaces/select
+├ ƒ /capacity
+├ ○ /icon.svg
+├ ƒ /invitations
+├ ƒ /login
+├ ƒ /manager
+├ ƒ /my-skills
+├ ƒ /my-work
+├ ƒ /open-work
+├ ○ /register
+├ ƒ /review
+├ ƒ /risk
+├ ƒ /tasks
+├   /tasks/[id]
+│ └ ◐ /tasks/[id]
+├   /tasks/[id]/edit
+│ └ ◐ /tasks/[id]/edit
+├ ƒ /tasks/new
+├ ƒ /teams
+├ ƒ /workspace
+└ ƒ /workspaces
+
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+

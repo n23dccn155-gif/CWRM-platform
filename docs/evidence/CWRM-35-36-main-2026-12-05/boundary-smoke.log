@@ -1,0 +1,7 @@
+[PASS] CRLF-D-CREATE (UI+API+DB) :: Create 10000 Unicode có LF :: actual=apiEqual=true dbHashEqual=true
+[PASS] CRLF-D-OVER (UI+DB) :: Description 10001 có LF :: actual={"noRequest":true,"stillEdit":true,"textOk":true}
+[PASS] CRLF-D-EDIT (UI+API+DB) :: Edit 10000 có LF :: actual=equal=true
+[PASS] CRLF-R-EXACT (UI+DB) :: Reason 2000 sau trim có LF :: actual=equal=true
+[PASS] CRLF-R-OVER (UI+DB) :: Reason 2001 có LF :: actual={"noRequest":true,"stillEdit":true,"textOk":true}
+[PASS] CRLF-D-EXISTING (UI+API+DB) :: Sửa priority giữ CRLF đã lưu :: actual=equal=true
+{"total":6,"pass":6,"fail":0}

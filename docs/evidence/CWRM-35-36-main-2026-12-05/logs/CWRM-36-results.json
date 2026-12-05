@@ -1,0 +1,79 @@
+{
+  "sha": "be40b92424238421f99264344dd97ab81f237b5c",
+  "generatedAt": "2026-12-05T03:05:32.629Z",
+  "summary": {
+    "total": 7,
+    "pass": 7,
+    "fail": 0
+  },
+  "results": [
+    {
+      "id": "36-01",
+      "name": "List, create, detail và dữ liệu/audit PostgreSQL",
+      "status": "PASS",
+      "evidence": {
+        "task": "ff7653a6-d543-471b-9944-32bd12adc84c",
+        "deadline": "2027-01-01T11:00:00.000Z"
+      }
+    },
+    {
+      "id": "36-02",
+      "name": "FE36-05: ba lượt sửa liên tiếp không F5",
+      "status": "PASS",
+      "evidence": {
+        "version": 4
+      }
+    },
+    {
+      "id": "36-03",
+      "name": "Lý do đổi hạn, trim và audit",
+      "status": "PASS",
+      "evidence": {
+        "reason": "trim đúng và có audit"
+      }
+    },
+    {
+      "id": "36-04",
+      "name": "Required People và reload",
+      "status": "PASS",
+      "evidence": {
+        "requiredPeople": 3
+      }
+    },
+    {
+      "id": "36-05",
+      "name": "Version conflict hai tab, không ghi đè",
+      "status": "PASS",
+      "evidence": {
+        "conflict": "UI chặn ghi đè"
+      }
+    },
+    {
+      "id": "36-06",
+      "name": "Bộ lọc hỗ trợ và lỗi 422",
+      "status": "PASS",
+      "evidence": {
+        "unsupportedFilter": {
+          "error": {
+            "code": "FILTER_NOT_AVAILABLE",
+            "message": "Bộ lọc này chưa được hỗ trợ vì module nguồn chưa triển khai.",
+            "details": {
+              "unsupportedFilters": [
+                "riskLevel"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "36-07",
+      "name": "Member xem cùng Team và bị chặn tạo/sửa",
+      "status": "PASS",
+      "evidence": {
+        "acl": "Member chỉ đọc; tạo bị chặn"
+      }
+    }
+  ],
+  "pageErrors": []
+}

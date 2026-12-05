@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-12-05T03:06:07.163Z",
+  "summary": {
+    "total": 6,
+    "pass": 6,
+    "fail": 0
+  },
+  "results": [
+    {
+      "id": "CRLF-D-CREATE",
+      "layer": "UI+API+DB",
+      "scenario": "Create 10000 Unicode có LF",
+      "expected": "lưu đúng chuỗi LF",
+      "actual": "apiEqual=true dbHashEqual=true",
+      "status": "PASS",
+      "backendSha": "be40b92424238421f99264344dd97ab81f237b5c",
+      "frontendRef": "be40b92424238421f99264344dd97ab81f237b5c"
+    },
+    {
+      "id": "CRLF-D-OVER",
+      "layer": "UI+DB",
+      "scenario": "Description 10001 có LF",
+      "expected": "chặn không ghi",
+      "actual": "{\"noRequest\":true,\"stillEdit\":true,\"textOk\":true}",
+      "status": "PASS",
+      "backendSha": "be40b92424238421f99264344dd97ab81f237b5c",
+      "frontendRef": "be40b92424238421f99264344dd97ab81f237b5c"
+    },
+    {
+      "id": "CRLF-D-EDIT",
+      "layer": "UI+API+DB",
+      "scenario": "Edit 10000 có LF",
+      "expected": "lưu đúng nội dung",
+      "actual": "equal=true",
+      "status": "PASS",
+      "backendSha": "be40b92424238421f99264344dd97ab81f237b5c",
+      "frontendRef": "be40b92424238421f99264344dd97ab81f237b5c"
+    },
+    {
+      "id": "CRLF-R-EXACT",
+      "layer": "UI+DB",
+      "scenario": "Reason 2000 sau trim có LF",
+      "expected": "audit đúng chuỗi",
+      "actual": "equal=true",
+      "status": "PASS",
+      "backendSha": "be40b92424238421f99264344dd97ab81f237b5c",
+      "frontendRef": "be40b92424238421f99264344dd97ab81f237b5c"
+    },
+    {
+      "id": "CRLF-R-OVER",
+      "layer": "UI+DB",
+      "scenario": "Reason 2001 có LF",
+      "expected": "chặn không ghi",
+      "actual": "{\"noRequest\":true,\"stillEdit\":true,\"textOk\":true}",
+      "status": "PASS",
+      "backendSha": "be40b92424238421f99264344dd97ab81f237b5c",
+      "frontendRef": "be40b92424238421f99264344dd97ab81f237b5c"
+    },
+    {
+      "id": "CRLF-D-EXISTING",
+      "layer": "UI+API+DB",
+      "scenario": "Sửa priority giữ CRLF đã lưu",
+      "expected": "giữ nguyên từng ký tự",
+      "actual": "equal=true",
+      "status": "PASS",
+      "backendSha": "be40b92424238421f99264344dd97ab81f237b5c",
+      "frontendRef": "be40b92424238421f99264344dd97ab81f237b5c"
+    }
+  ]
+}

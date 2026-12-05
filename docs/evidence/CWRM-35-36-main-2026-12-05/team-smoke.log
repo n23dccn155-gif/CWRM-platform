@@ -1,0 +1,9 @@
+PASS 35-01 Invitation gửi và chấp nhận từ UI, membership/audit
+PASS 35-02 Từ chối lời mời, không phát sinh membership
+PASS 35-03 Tạo Team, thêm Member và gán Main Role qua UI
+PASS 35-04 Member chỉ thấy Team mình tham gia, không có quản trị
+PASS 35-05 My Skills: lưu và xóa hết Skill, version PostgreSQL
+PASS 35-06 Capacity: chưa khai báo, khai 24h và Manager duyệt 20h
+PASS 35-07 Capacity khai lại 0 giữ giá trị đã duyệt cũ; duyệt 0 hợp lệ
+PASS 35-08 ACL API và stale Main Role 409 không ghi đè
+{"total":8,"pass":8,"fail":0}

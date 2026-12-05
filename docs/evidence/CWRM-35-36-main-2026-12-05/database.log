@@ -1,0 +1,67 @@
+
+> cwrm-backend@0.1.0 db:deploy
+> prisma migrate deploy
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "cwrm_main_smoke_20261205", schema "public" at "localhost:5544"
+
+3 migrations found in prisma/migrations
+
+Applying migration `20261111000000_init`
+Applying migration `20261127000000_wp014b_member_team_capacity_audit`
+Applying migration `20261128000000_wp015a_task_core`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261111000000_init/
+    └─ migration.sql
+  └─ 20261127000000_wp014b_member_team_capacity_audit/
+    └─ migration.sql
+  └─ 20261128000000_wp015a_task_core/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+┌─────────────────────────────────────────────────────────┐
+│  Update available 7.10.1 -> 8.0.0-rc.40                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+
+> cwrm-backend@0.1.0 db:seed
+> prisma db seed
+
+Loaded Prisma config from prisma.config.ts.
+
+Running seed command `tsx prisma/seed.ts` ...
+Seed hoàn tất. Số bản ghi hiện có:
+- accounts: 3
+- workspaces: 1
+- workspace_memberships: 3
+- workspace_invitations: 0
+- teams: 1
+- team_memberships: 3
+- roles: 2
+- skills: 2
+- member_skills: 2
+- member_capacities: 2
+- milestones: 1
+- tasks: 3
+- task_role_requirements: 1
+- task_skill_requirements: 1
+
+The seed command has been executed.
+                  migration_name                  | applied 
+--------------------------------------------------+---------
+ 20261111000000_init                              | t
+ 20261127000000_wp014b_member_team_capacity_audit | t
+ 20261128000000_wp015a_task_core                  | t
+(3 rows)
+

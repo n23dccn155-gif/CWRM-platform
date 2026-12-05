@@ -1,0 +1,8 @@
+PASS 36-01 List, create, detail và dữ liệu/audit PostgreSQL
+PASS 36-02 FE36-05: ba lượt sửa liên tiếp không F5
+PASS 36-03 Lý do đổi hạn, trim và audit
+PASS 36-04 Required People và reload
+PASS 36-05 Version conflict hai tab, không ghi đè
+PASS 36-06 Bộ lọc hỗ trợ và lỗi 422
+PASS 36-07 Member xem cùng Team và bị chặn tạo/sửa
+{"total":7,"pass":7,"fail":0}
