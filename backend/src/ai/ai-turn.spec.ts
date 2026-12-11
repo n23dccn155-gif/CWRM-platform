@@ -5,6 +5,7 @@ import type {
 } from './ai-context.port.js';
 import { projectContext } from './ai-evidence.js';
 import type { RiskChatProvider } from './ai-provider.port.js';
+import { Logger } from '@nestjs/common';
 import { AI_PROMPT_MAX_BYTES, AI_PROVIDER_TIMEOUT_MS } from './ai.constants.js';
 import {
   buildProviderInput,
@@ -366,6 +367,38 @@ describe('WP-040A provider boundary', () => {
       fallbackExplanation: `Dữ kiện hiện hành: progress = 35.12345 percent; remainingHours = ${displayHours} hours.`,
     });
     expect(current.evidence[1].value).toBe(hours);
+  });
+
+  it('logs an unexpected provider rejection without exception or input text', async () => {
+    const diagnostic = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    try {
+      const privateText = 'private synthetic conversation';
+      await expect(
+        callProvider(
+          { generate: () => Promise.reject(new Error(privateText)) },
+          {
+            question: privateText,
+            history: [],
+            evidence: [],
+          },
+        ),
+      ).resolves.toEqual({
+        ok: false,
+        errorCode: 'AI_PROVIDER_ERROR',
+        retryable: true,
+      });
+      expect(diagnostic).toHaveBeenCalledOnce();
+      expect(diagnostic).toHaveBeenCalledWith(
+        expect.stringContaining(
+          '"category":"unexpected_turn_error","httpStatus":null,"reason":null',
+        ),
+      );
+      expect(JSON.stringify(diagnostic.mock.calls)).not.toContain(privateText);
+    } finally {
+      diagnostic.mockRestore();
+    }
   });
 
   it('times out a hung provider and still handles its later rejection', async () => {

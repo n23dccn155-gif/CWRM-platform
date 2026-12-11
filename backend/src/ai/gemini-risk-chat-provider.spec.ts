@@ -56,6 +56,7 @@ describe('GeminiRiskChatProvider with controlled HTTP fixtures', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   function generate(
@@ -190,10 +191,14 @@ describe('GeminiRiskChatProvider with controlled HTTP fixtures', () => {
     try {
       expect(await generate(fresh)).toEqual(invalid);
       expect(await generate(fresh)).toEqual(invalid);
-      expect(diagnostic.mock.calls).toEqual([
-        ['AI_OUTPUT_INVALID VALUE_MISMATCH'],
-        ['AI_OUTPUT_INVALID VALUE_MISMATCH'],
-      ]);
+      expect(diagnostic).toHaveBeenCalledTimes(2);
+      for (const [line] of diagnostic.mock.calls) {
+        expect(line).toEqual(
+          expect.stringMatching(
+            /^AI_PROVIDER_FAILURE .*"category":"invalid_output".*"httpStatus":200.*"reason":"VALUE_MISMATCH"/,
+          ),
+        );
+      }
     } finally {
       diagnostic.mockRestore();
     }
@@ -210,6 +215,9 @@ describe('GeminiRiskChatProvider with controlled HTTP fixtures', () => {
   });
 
   it('rejects a missing or blank key without calling fetch', async () => {
+    const diagnostic = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
     for (const apiKey of [undefined, '  ']) {
       const provider = new GeminiRiskChatProvider({ apiKey, fetchImpl });
       expect(await provider.generate(turn)).toEqual({
@@ -220,6 +228,11 @@ describe('GeminiRiskChatProvider with controlled HTTP fixtures', () => {
     }
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(diagnostic).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /"category":"missing_key","httpStatus":null,"reason":null,.*"retryable":false/,
+      ),
+    );
   });
 
   it.each([false, true])(
@@ -239,21 +252,54 @@ describe('GeminiRiskChatProvider with controlled HTTP fixtures', () => {
   );
 
   it.each([
-    [401, false],
-    [503, true],
+    [400, false, 'http_request_rejected'],
+    [401, false, 'authentication_or_permission'],
+    [403, false, 'authentication_or_permission'],
+    [404, false, 'model_or_endpoint_not_found'],
+    [500, true, 'http_provider_error'],
+    [503, true, 'http_provider_error'],
   ])(
     'maps HTTP %i to a sanitized provider error',
-    async (status, retryable) => {
-      fetchImpl.mockResolvedValue(new Response(testKey, { status }));
+    async (status, retryable, category) => {
+      const diagnostic = vi
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
+      const cancel = vi.fn();
+      const body = new ReadableStream({ cancel });
+      fetchImpl.mockResolvedValue(
+        new Response(body, {
+          status,
+          headers: { 'x-private-test': testKey },
+        }),
+      );
       expect(await generate()).toEqual({
         ok: false,
         errorCode: 'AI_PROVIDER_ERROR',
         retryable,
       });
+      expect(cancel).toHaveBeenCalledOnce();
+      expect(fetchImpl).toHaveBeenCalledOnce();
+      expect(diagnostic).toHaveBeenCalledOnce();
+      const [[line]] = diagnostic.mock.calls;
+      expect(line).toMatch(/^AI_PROVIDER_FAILURE /);
+      expect(
+        JSON.parse(String(line).slice('AI_PROVIDER_FAILURE '.length)),
+      ).toEqual({
+        errorCode: 'AI_PROVIDER_ERROR',
+        category,
+        httpStatus: status,
+        reason: null,
+        durationMs: expect.any(Number),
+        retryable,
+      });
+      expect(line).not.toContain(testKey);
     },
   );
 
   it('aborts the request on timeout', async () => {
+    const diagnostic = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
     fetchImpl.mockImplementation(
       (_url, request) =>
         new Promise((_resolve, reject) => {
@@ -270,15 +316,66 @@ describe('GeminiRiskChatProvider with controlled HTTP fixtures', () => {
       retryable: true,
     });
     expect(fetchImpl.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    expect(diagnostic).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /"category":"request_timeout","httpStatus":null,"reason":"REQUEST_DEADLINE"/,
+      ),
+    );
   });
 
-  it('sanitizes transport errors without exposing exception details', async () => {
-    fetchImpl.mockRejectedValue(new TypeError(testKey));
+  it.each([
+    ['ENOTFOUND', 'ENOTFOUND'],
+    ['UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_CONNECT_TIMEOUT'],
+    ['CERT_HAS_EXPIRED', 'CERT_HAS_EXPIRED'],
+    [testKey, 'UNKNOWN_TRANSPORT'],
+  ])(
+    'classifies transport code %s without exposing exception text',
+    async (code, reason) => {
+      const diagnostic = vi
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
+      fetchImpl.mockRejectedValue(
+        new TypeError(turn.question, { cause: { code, message: testKey } }),
+      );
+      expect(await generate()).toEqual({
+        ok: false,
+        errorCode: 'AI_PROVIDER_ERROR',
+        retryable: true,
+      });
+      expect(diagnostic).toHaveBeenCalledWith(
+        expect.stringContaining(
+          `"category":"transport","httpStatus":null,"reason":"${reason}"`,
+        ),
+      );
+      expect(JSON.stringify(diagnostic.mock.calls)).not.toContain(testKey);
+      expect(JSON.stringify(diagnostic.mock.calls)).not.toContain(
+        turn.question,
+      );
+    },
+  );
+
+  it('records a response stream failure after receiving HTTP 200', async () => {
+    const diagnostic = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    const body = new ReadableStream({
+      start(controller) {
+        controller.error(
+          new TypeError(testKey, { cause: { code: 'UND_ERR_SOCKET' } }),
+        );
+      },
+    });
+    fetchImpl.mockResolvedValue(new Response(body));
     expect(await generate()).toEqual({
       ok: false,
       errorCode: 'AI_PROVIDER_ERROR',
       retryable: true,
     });
+    expect(diagnostic).toHaveBeenCalledWith(
+      expect.stringContaining(
+        '"category":"response_read","httpStatus":200,"reason":"UND_ERR_SOCKET"',
+      ),
+    );
   });
 
   it.each([

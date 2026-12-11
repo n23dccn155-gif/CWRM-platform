@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
+import { Logger } from '@nestjs/common';
 import { ApiException } from '../common/errors/api.exception.js';
 import type { AiMessage } from '../generated/prisma/client.js';
 import type { AiCallerScope, AiContext } from './ai-context.port.js';
 import { contextVisibilityKeys, isVisibilityKey } from './ai-evidence.js';
+import { providerFailure } from './ai-provider-diagnostic.js';
 import {
   AI_PROMPT_MAX_BYTES,
   AI_PROMPT_MESSAGE_LIMIT,
@@ -32,22 +34,41 @@ export const aiContextChanged = () =>
 export const aiTurnInProgress = () =>
   new ApiException('AI_TURN_IN_PROGRESS', 409, 'Thread đang có lượt xử lý.');
 
+const providerLogger = new Logger('AiTurn');
+
 export async function callProvider(
   provider: RiskChatProvider,
   input: ProviderTurn,
 ): Promise<ProviderResult> {
+  const started = performance.now();
   let timer: NodeJS.Timeout | undefined;
   try {
     return await Promise.race([
       provider.generate(structuredClone(input)),
       new Promise<ProviderResult>((resolve) => {
         timer = setTimeout(() => {
-          resolve({ ok: false, errorCode: 'AI_TIMEOUT', retryable: true });
+          resolve(
+            providerFailure(
+              providerLogger,
+              started,
+              'AI_TIMEOUT',
+              true,
+              'turn_timeout',
+              null,
+              'TURN_DEADLINE',
+            ),
+          );
         }, AI_PROVIDER_TIMEOUT_MS);
       }),
     ]);
   } catch {
-    return { ok: false, errorCode: 'AI_PROVIDER_ERROR', retryable: true };
+    return providerFailure(
+      providerLogger,
+      started,
+      'AI_PROVIDER_ERROR',
+      true,
+      'unexpected_turn_error',
+    );
   } finally {
     clearTimeout(timer);
   }
