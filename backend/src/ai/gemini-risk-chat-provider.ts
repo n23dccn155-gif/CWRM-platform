@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { networkReason, providerFailure } from './ai-provider-diagnostic.js';
 import type {
   ProviderResult,
   AiSuggestion,
@@ -255,11 +256,6 @@ export class GeminiRiskChatProvider implements RiskChatProvider {
   private readonly config: GeminiProviderConfig;
   private readonly logger = new Logger(GeminiRiskChatProvider.name);
 
-  private invalidOutput(reason: OutputFailure): ProviderResult {
-    this.logger.warn('AI_OUTPUT_INVALID ' + reason);
-    return { ok: false, errorCode: 'AI_OUTPUT_INVALID', retryable: false };
-  }
-
   constructor(config: GeminiProviderConfig) {
     this.config = config;
   }
@@ -268,72 +264,113 @@ export class GeminiRiskChatProvider implements RiskChatProvider {
     const model = this.config.model?.trim() || 'gemini-3.1-flash-lite';
     const apiKey = this.config.apiKey?.trim();
     const started = performance.now();
-    if (!apiKey)
-      return { ok: false, errorCode: 'AI_PROVIDER_ERROR', retryable: false };
-    const evidence = projectEvidence(turn.evidence);
-    const promptData = {
-      question: turn.question,
-      history: turn.history
-        .slice(-9)
-        .map(({ role, content }) => ({ role, content })),
-      evidence: evidence.map(({ alias, field, value, unit, group }) => ({
-        id: alias,
-        field,
-        value,
-        unit,
-        group,
-      })),
-    };
-    const signal = AbortSignal.timeout(this.config.timeoutMs ?? 20000);
-    try {
-      const response = await (this.config.fetchImpl ?? fetch)(
-        'https://generativelanguage.googleapis.com/v1beta/models/' +
-          encodeURIComponent(model) +
-          ':generateContent',
-        {
-          method: 'POST',
-          redirect: 'error',
-          signal,
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey,
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: instruction }] },
-            contents: [
-              { role: 'user', parts: [{ text: JSON.stringify(promptData) }] },
-            ],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              responseJsonSchema: schema,
-              maxOutputTokens: 1000,
-            },
-          }),
-        },
+    let httpStatus: number | null = null;
+    const invalidOutput = (reason: OutputFailure) =>
+      providerFailure(
+        this.logger,
+        started,
+        'AI_OUTPUT_INVALID',
+        false,
+        'invalid_output',
+        httpStatus,
+        reason,
       );
-      if (response.status === 429) {
-        return {
-          ok: false,
-          errorCode: 'AI_QUOTA_EXCEEDED',
-          retryable: response.headers.has('retry-after'),
-        };
+    if (!apiKey)
+      return providerFailure(
+        this.logger,
+        started,
+        'AI_PROVIDER_ERROR',
+        false,
+        'missing_key',
+      );
+    const signal = AbortSignal.timeout(this.config.timeoutMs ?? 20000);
+    let phase:
+      'request_preparation' | 'transport' | 'response_read' | 'output' =
+      'request_preparation';
+    try {
+      const evidence = projectEvidence(turn.evidence);
+      const promptData = {
+        question: turn.question,
+        history: turn.history
+          .slice(-9)
+          .map(({ role, content }) => ({ role, content })),
+        evidence: evidence.map(({ alias, field, value, unit, group }) => ({
+          id: alias,
+          field,
+          value,
+          unit,
+          group,
+        })),
+      };
+      const url =
+        'https://generativelanguage.googleapis.com/v1beta/models/' +
+        encodeURIComponent(model) +
+        ':generateContent';
+      const request: RequestInit = {
+        method: 'POST',
+        redirect: 'error',
+        signal,
+        headers: new Headers({
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        }),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: instruction }] },
+          contents: [
+            { role: 'user', parts: [{ text: JSON.stringify(promptData) }] },
+          ],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseJsonSchema: schema,
+            maxOutputTokens: 1000,
+          },
+        }),
+      };
+      phase = 'transport';
+      const response = await (this.config.fetchImpl ?? fetch)(url, request);
+      httpStatus = response.status;
+      if (!response.ok) {
+        // Release the response stream without reading or logging provider error bodies.
+        void response.body?.cancel().catch(() => undefined);
+        if (httpStatus === 429) {
+          return providerFailure(
+            this.logger,
+            started,
+            'AI_QUOTA_EXCEEDED',
+            response.headers.has('retry-after'),
+            'rate_limit_or_quota',
+            httpStatus,
+          );
+        }
+        const category =
+          httpStatus === 401 || httpStatus === 403
+            ? 'authentication_or_permission'
+            : httpStatus === 404
+              ? 'model_or_endpoint_not_found'
+              : httpStatus >= 500
+                ? 'http_provider_error'
+                : 'http_request_rejected';
+        return providerFailure(
+          this.logger,
+          started,
+          'AI_PROVIDER_ERROR',
+          httpStatus >= 500,
+          category,
+          httpStatus,
+        );
       }
-      if (!response.ok)
-        return {
-          ok: false,
-          errorCode: 'AI_PROVIDER_ERROR',
-          retryable: response.status >= 500,
-        };
+      phase = 'response_read';
       const payload = asRecord(await response.json());
+      phase = 'output';
       const candidates = payload?.candidates;
       const candidate = Array.isArray(candidates)
         ? asRecord(candidates[0])
         : undefined;
-      if (!candidate) return this.invalidOutput('CANDIDATE_MISSING');
+      if (!candidate) return invalidOutput('CANDIDATE_MISSING');
       if (candidate.finishReason !== 'STOP')
-        return this.invalidOutput('FINISH_REASON');
+        return invalidOutput('FINISH_REASON');
       const parts = asRecord(candidate.content)?.parts;
-      if (!Array.isArray(parts)) return this.invalidOutput('PARTS_MISSING');
+      if (!Array.isArray(parts)) return invalidOutput('PARTS_MISSING');
       let output = '';
       for (const part of parts as unknown[]) {
         const record = asRecord(part);
@@ -345,7 +382,7 @@ export class GeminiRiskChatProvider implements RiskChatProvider {
           (record.thoughtSignature !== undefined &&
             typeof record.thoughtSignature !== 'string')
         )
-          return this.invalidOutput('PART_INVALID');
+          return invalidOutput('PART_INVALID');
         if (
           record.thought === true &&
           typeof record.thoughtSignature === 'string' &&
@@ -353,17 +390,17 @@ export class GeminiRiskChatProvider implements RiskChatProvider {
         )
           continue;
         if (typeof record.text !== 'string')
-          return this.invalidOutput('PART_INVALID');
+          return invalidOutput('PART_INVALID');
         if (!record.thought) output += record.text;
       }
       let raw: unknown;
       try {
         raw = JSON.parse(output);
       } catch {
-        return this.invalidOutput('REPLY_JSON');
+        return invalidOutput('REPLY_JSON');
       }
       const reply = validateReply(raw, evidence);
-      if (typeof reply === 'string') return this.invalidOutput(reply);
+      if (typeof reply === 'string') return invalidOutput(reply);
       const content =
         renderSelection(reply.selected) ||
         'Chưa có dữ liệu rủi ro hiện hành đủ để trả lời câu hỏi này.';
@@ -377,14 +414,31 @@ export class GeminiRiskChatProvider implements RiskChatProvider {
         latencyMs: Math.round(performance.now() - started),
       };
     } catch (error) {
+      if (phase === 'output') throw error;
       if (
         signal.aborted ||
         (error instanceof Error && error.name === 'TimeoutError')
       )
-        return { ok: false, errorCode: 'AI_TIMEOUT', retryable: true };
-      if (error instanceof SyntaxError)
-        return this.invalidOutput('ENVELOPE_JSON');
-      return { ok: false, errorCode: 'AI_PROVIDER_ERROR', retryable: true };
+        return providerFailure(
+          this.logger,
+          started,
+          'AI_TIMEOUT',
+          true,
+          'request_timeout',
+          httpStatus,
+          'REQUEST_DEADLINE',
+        );
+      if (phase === 'response_read' && error instanceof SyntaxError)
+        return invalidOutput('ENVELOPE_JSON');
+      return providerFailure(
+        this.logger,
+        started,
+        'AI_PROVIDER_ERROR',
+        true,
+        phase,
+        httpStatus,
+        phase === 'request_preparation' ? null : networkReason(error),
+      );
     }
   }
 }
