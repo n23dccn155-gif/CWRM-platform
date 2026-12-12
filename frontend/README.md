@@ -1,11 +1,10 @@
 # CWRM frontend
 
 Next.js UI cho CWRM. Auth/Workspace, Task, Team, Assignment, Execution, RACI/Review
-và Milestone dùng API backend thật qua proxy same-origin (`src/app/api`). Phần Risk/AI
-được tích hợp ở nhánh/PR riêng của CWRM-59 (phụ thuộc PR #31/#21) và không dùng
+và Milestone, Risk/AI dùng API backend thật qua proxy same-origin (`src/app/api`), không dùng
 mock/LOW mặc định. [Đối chiếu CWRM-14](../docs/ux/CWRM-14_Acceptance_Criteria_Verification.md)
-và [Runbook FE CWRM-70](../docs/sprint4/CWRM-70_FE_Runbook_Check.md) ghi rõ phần đã kiểm tra
-và bằng chứng còn thiếu.
+và [Runbook FE lịch sử](../docs/sprint4/CWRM-70_FE_Runbook_Check.md) là nguồn đối chiếu;
+xem [Runbook WP-046](../docs/delivery/CWRM-70-runbook.md) cho RC, evidence và gate hiện hành. Mục 4.1 ghi URL demo loopback và kết quả xác minh listener/JWT; mục 5.2 ghi fixture Student thực tế.
 
 ## Hướng dẫn cài đặt và chạy Frontend
 
@@ -18,17 +17,17 @@ if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
 # Nếu file đã tồn tại, kiểm tra CWRM_API_BASE_URL=http://localhost:3001/api/v1 trước khi sửa.
 
 # 3. Chạy giao diện ở cổng bàn giao/demo local (3300)
-npm run dev -- -p 3300
+npm run dev -- -H 127.0.0.1 -p 3300
 ```
 
 Khi chạy production local:
 
 ```powershell
 npm run build
-npm run start -- -p 3300
+npm run start -- -H 127.0.0.1 -p 3300
 ```
 
-### Tài khoản mẫu đăng nhập (Dữ liệu seed Backend của Khôi)
+### Tài khoản mẫu đăng nhập (Seed FINAL-05)
 
 Khi chạy cùng backend có kết nối cơ sở dữ liệu đã seed (`npm run db:seed`), bạn có thể sử dụng các tài khoản mẫu sau để đăng nhập:
 
@@ -37,11 +36,13 @@ Khi chạy cùng backend có kết nối cơ sở dữ liệu đã seed (`npm ru
 | **Trưởng nhóm (Manager)** | Trưởng nhóm Marketing | `manager@example.com` | Giá trị `SEED_DEMO_PASSWORD` của môi trường demo |
 | **Thành viên (Member - Content)** | Chuyên viên nội dung | `content@example.com` | Cùng giá trị `SEED_DEMO_PASSWORD` |
 | **Thành viên (Member - Designer)** | Thiết kế đồ họa | `designer@example.com` | Cùng giá trị `SEED_DEMO_PASSWORD` |
+| **Thành viên (Member - Ads)** | An | `ads@example.com` | Cùng giá trị `SEED_DEMO_PASSWORD` |
+| **Ngoài workspace** | Khách ngoài workspace | `outsider@example.com` | Cùng giá trị `SEED_DEMO_PASSWORD` |
 
 * **Workspace mẫu:** Chọn **Marketing Demo** sau khi đăng nhập để truy cập bàn làm việc với các task mẫu.
 * Bạn cũng có thể bấm **Đăng ký ngay** trên form đăng nhập để tạo tài khoản mới độc lập.
 
-Chạy backend tại `http://localhost:3001` với `CORS_ORIGIN=http://localhost:3300`, rồi chạy FE với `npm run dev -- -p 3300` (hoặc `npm run build` rồi `npm run start -- -p 3300`) và mở `http://localhost:3300` (chuyển đến `/workspaces` và yêu cầu đăng nhập). `CWRM_API_BASE_URL=http://localhost:3001/api/v1` chỉ được đọc phía server, gồm tiền tố `/api/v1`. Đăng ký rồi đăng nhập; tạo hoặc chọn Workspace. Token nằm trong cookie HttpOnly (`cwrm_access`), không trả về JavaScript trình duyệt. Khi phiên hết hạn, ứng dụng chuyển về `/login`. Dùng `npm run lint` và `npm run build` để kiểm tra. Scripts dùng Webpack vì môi trường Windows hiện tại chặn SWC native của Turbopack.
+Chạy backend tại `http://localhost:3001` với `CORS_ORIGIN=http://localhost:3300`, rồi chạy FE với `npm run dev -- -H 127.0.0.1 -p 3300` (hoặc `npm run build` rồi `npm run start -- -H 127.0.0.1 -p 3300`) và mở `http://localhost:3300` (chuyển đến `/workspaces` và yêu cầu đăng nhập). `CWRM_API_BASE_URL=http://localhost:3001/api/v1` chỉ được đọc phía server, gồm tiền tố `/api/v1`. Đăng ký rồi đăng nhập; tạo hoặc chọn Workspace. Token nằm trong cookie HttpOnly (`cwrm_access`), không trả về JavaScript trình duyệt. Khi phiên hết hạn, ứng dụng chuyển về `/login`. Dùng `npm run lint` và `npm run build` để kiểm tra. Scripts dùng Webpack vì môi trường Windows hiện tại chặn SWC native của Turbopack.
 
 Sau khi build, chạy `node scripts/smoke-auth-workspace.mjs` để kiểm tra luồng HTTP với backend giả lập cục bộ: bảo vệ trang, đăng ký, đăng nhập, liệt kê/tạo/chọn Workspace và đăng xuất. Kiểm tra này xác nhận giao diện ghép API đúng định dạng; bằng chứng Web–API–DB thật cần chạy thêm với backend (trên `main`) và PostgreSQL.
 
