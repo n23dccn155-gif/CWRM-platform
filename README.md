@@ -66,15 +66,18 @@ Sau khi chạy `npm run db:seed` ở backend, cơ sở dữ liệu có sẵn 5 t
 
 ### 4.2. Bước 1: Khởi Chạy Backend API (Port 3001)
 
-Yêu cầu: Đã cài đặt **Docker Desktop** (để chạy PostgreSQL) và **Node.js 22.22.3+ (dòng 22), 24.15+ (dòng 24) hoặc 26+**.
+Yêu cầu: Đã cài đặt **Docker Desktop** (để chạy PostgreSQL) và **Node.js 22.22.3+ (dòng 22), 24.15+ (dòng 24) hoặc 26+**. Dùng Node 24.22.2 cho bản bàn giao đã kiểm chứng.
+
+> Các lệnh dưới đây dành cho môi trường cục bộ mới. Với demo/UAT, làm theo [Runbook WP-046](docs/delivery/CWRM-70-runbook.md) để tạo project/DB cô lập, xác minh cổng, role, DATABASE_URL, listener, JWT TTL và firewall trước khi chạy migration/seed. Không ghi đè file môi trường, không seed trên DB dev/UAT đang có dữ liệu.
 
 ```powershell
 # 1. Di chuyển vào thư mục backend
 cd backend
 
 # 2. Tạo file cấu hình môi trường từ mẫu
-Copy-Item .env.example .env
-# (Trên macOS/Linux: cp .env.example .env)
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+# (Trên macOS/Linux: test -f .env || cp .env.example .env)
+# Dừng để kiểm tra cấu hình đích, project Docker và secret riêng trước khi chạy bước 3.
 # Mở backend/.env và đặt CORS_ORIGIN=http://localhost:3300 (file mẫu đang để cổng 3000)
 # Muốn dùng trợ lý AI: điền thêm GEMINI_API_KEY; để trống thì các phần khác vẫn chạy
 
@@ -108,14 +111,15 @@ Mở một cửa sổ Terminal mới:
 cd frontend
 
 # 2. Tạo file cấu hình môi trường
-Copy-Item .env.example .env.local
-# (Trên macOS/Linux: cp .env.example .env.local)
+if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
+# (Trên macOS/Linux: test -f .env.local || cp .env.example .env.local)
+# Kiểm tra CWRM_API_BASE_URL=http://localhost:3001/api/v1 phía server.
 
 # 3. Cài đặt các gói phụ thuộc
 npm ci
 
 # 4. Khởi chạy máy chủ giao diện Next.js
-npm run dev -- -p 3300
+npm run dev -- -H 127.0.0.1 -p 3300
 ```
 
 Frontend Web Client sẽ hoạt động tại: **`http://localhost:3300`**
