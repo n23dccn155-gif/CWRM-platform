@@ -58,7 +58,7 @@ export function RaciPanel({taskId,currentUserId,members,managers,catalogReady}:{
   <div className="section-header"><div><p className="eyebrow">TRÁCH NHIỆM VÀ NGHIỆM THU</p><h2 id="raci-heading">Trách nhiệm và phần việc</h2></div><button className="button button-secondary" disabled={busy} onClick={()=>{setError(null);void reload();}}>Tải lại phần việc</button></div>
   {error&&<div className="task-alert task-alert-error" role="alert">{error}</div>}{notice&&<div className="task-alert task-alert-success" role="status">{notice}</div>}
   {visibleReturnReason && <div className="task-alert" role="status">
-   <strong>Lý do trả lại phần việc gần nhất</strong>
+   <strong>Lý do trả lại ở lượt hiện tại</strong>
    <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{visibleReturnReason}</p>
   </div>}
   <p>Người phê duyệt: <strong>{data.task.accountableUser.displayName}</strong> · {data.groups.length} người thực hiện · Tiến độ {data.task.progress}%</p>

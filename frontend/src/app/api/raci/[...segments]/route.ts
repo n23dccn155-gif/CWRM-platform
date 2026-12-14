@@ -31,12 +31,14 @@ async function ownReturnReason(taskId: string) {
       await taskBackendRequest('/tasks/' + taskId + '/history?page=' + page + '&pageSize=' + pageSize, { token: access }),
       page, pageSize,
     );
-    const ownReturn = data.items.find(item =>
-      item.action === "TASK_RETURNED" &&
-      Array.isArray(item.after?.reworkAssignmentIds) &&
-      item.after.reworkAssignmentIds.some(id => typeof id === "string" && ownIds.has(id)),
-    );
-    if (ownReturn) return typeof ownReturn.reason === "string" ? ownReturn.reason : null;
+    // History is newest first. Decide visibility from the latest Return before considering older entries.
+    const latestReturn = data.items.find(item => item.action === "TASK_RETURNED");
+    if (latestReturn) {
+      const selectedIds = latestReturn.after?.reworkAssignmentIds;
+      const selected = Array.isArray(selectedIds) &&
+        selectedIds.some(id => typeof id === "string" && ownIds.has(id));
+      return selected && typeof latestReturn.reason === "string" ? latestReturn.reason : null;
+    }
     if (page * pageSize >= data.total || data.items.length < pageSize) return null;
   }
   throw new TaskApiError(502, "INVALID_API_RESPONSE", "Lịch sử công việc quá dài để tải đầy đủ.");
