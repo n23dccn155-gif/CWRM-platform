@@ -126,7 +126,6 @@ interface LockedTask {
   team_id: string;
   milestone_id: string | null;
   status: string;
-  deadline_type: 'FIXED' | 'FLEXIBLE';
   version: number;
 }
 
@@ -435,14 +434,12 @@ export class TaskService {
           input[field] !== undefined &&
           !sameValue(field, before[field], input[field]),
       );
-      // C34-05.1: cần reason khi đổi loại deadline (cả hai chiều) hoặc đổi thời điểm của deadline đang FIXED.
-      // Đổi thời điểm của deadline FLEXIBLE mà giữ loại thì không cần.
+      // AC12: mọi thay đổi thật của thời điểm hoặc loại deadline đều cần lý do.
       const reasonRequired =
-        changed.includes('deadlineType') ||
-        (changed.includes('deadlineAt') && locked.deadline_type === 'FIXED');
+        changed.includes('deadlineType') || changed.includes('deadlineAt');
       if (reasonRequired && !input.reason) {
         const message =
-          'Đổi loại deadline, hoặc đổi thời điểm của deadline FIXED, cần ghi lý do (reason).';
+          'Thay đổi thời hạn hoặc loại thời hạn cần ghi lý do (reason).';
         throw new ApiException('VALIDATION_ERROR', 400, message, {
           fields: { reason: [message] },
         });
@@ -594,7 +591,7 @@ export class TaskService {
 
 async function lockTask(tx: Db, taskId: string): Promise<LockedTask> {
   const [row] = await tx.$queryRaw<LockedTask[]>`
-    SELECT id, team_id, milestone_id, status::text AS status, deadline_type::text AS deadline_type, version
+    SELECT id, team_id, milestone_id, status::text AS status, version
     FROM tasks WHERE id = ${taskId}::uuid FOR UPDATE`;
   if (!row) {
     throw new ApiException(

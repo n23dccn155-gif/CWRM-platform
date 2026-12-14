@@ -122,6 +122,7 @@ describe('WP-037 · Alert RISK, EARLY_DEPENDENCY, MILESTONE_CONFIRMATION và API
       .patch(`/tasks/${taskId}`)
       .send({
         deadlineAt: new Date(Date.now() + hours * HOUR).toISOString(),
+        reason: 'Cập nhật thời hạn để kiểm tra đánh giá lại rủi ro',
         expectedVersion: version,
       })
       .expect(200);
