@@ -5,7 +5,7 @@ import { getTask } from "@/lib/task/client";
 import type { Task } from "@/lib/task/contract";
 import { listTaskAssignments, toAssignmentErrorInfo, type Assignment } from "@/lib/assignment";
 import { collectComplete } from "@/lib/assignment/pagination";
-import { getRaci, getChecklists, raciMutation } from "@/lib/raci/client";
+import { getRaci, getChecklists, getOwnReturnReason, raciMutation } from "@/lib/raci/client";
 import type { ChecklistGroup, RaciView, RaciAction } from "@/lib/raci/contract";
 type Snapshot={task:Task;raci:RaciView;groups:ChecklistGroup[];assignments:Assignment[]};
 type Form="submit-review"|"return"|"contacts"|"accountable"|null;
@@ -13,6 +13,24 @@ export function RaciPanel({taskId,currentUserId,members,managers,catalogReady}:{
  const router=useRouter();const [data,setData]=useState<Snapshot|null>(null);const [error,setError]=useState<string|null>(null);const [notice,setNotice]=useState<string|null>(null);const [busy,setBusy]=useState(false);const [form,setForm]=useState<Form>(null);
  const [title,setTitle]=useState("");const [editItem,setEditItem]=useState<{id:string;title:string;version:number}|null>(null);
  const [reason,setReason]=useState("");const [progress,setProgress]=useState("");const [reworkIds,setReworkIds]=useState<string[]>([]);const [resultText,setResultText]=useState("");const [resultUrl,setResultUrl]=useState("");const [newA,setNewA]=useState("");const [consultants,setConsultants]=useState<string[]>([]);const [informed,setInformed]=useState<string[]>([]);
+  const [returnReason, setReturnReason] = useState<{taskId: string; userId: string; version: number; reason: string | null} | null>(null);
+  const returnVersion = data?.task.id === taskId && data.task.status === "IN_PROGRESS" &&
+    data.assignments.some(a => a.userId === currentUserId && a.status === "ACCEPTED" && !a.endedAt)
+    ? data.task.version : undefined;
+  useEffect(() => {
+    if (returnVersion === undefined) return;
+    let cancelled = false;
+    getOwnReturnReason(taskId)
+      .then(reason => {
+        if (!cancelled) setReturnReason({taskId, userId: currentUserId, version: returnVersion, reason});
+      })
+      .catch(() => {
+        if (!cancelled) setReturnReason(null);
+      });
+    return () => { cancelled = true; };
+  }, [taskId, currentUserId, returnVersion]);
+  const visibleReturnReason = returnVersion !== undefined && returnReason?.taskId === taskId &&
+    returnReason.userId === currentUserId && returnReason.version === returnVersion ? returnReason.reason : null;
   const lock=useRef(false),seq=useRef(0),reloadRef=useRef<() => Promise<void>>(async()=>{});
   const fetchData=useCallback(async()=>{const [task,raci,groups,assignments]=await Promise.all([getTask(taskId),getRaci(taskId),getChecklists(taskId),collectComplete<Assignment>((page,pageSize)=>listTaskAssignments(taskId,{page,pageSize}))]);return {task,raci,groups,assignments:assignments.items};},[taskId]);
  useEffect(()=>{const key=++seq.current;fetchData().then(d=>{if(seq.current!==key)return;setData(d);setConsultants(d.raci.consultantUserIds);setInformed(d.raci.informedUserIds);}).catch(e=>{if(seq.current!==key)return;setData(null);setError(toAssignmentErrorInfo(e).message);});return()=>{seq.current+=1;};},[fetchData]);
@@ -39,6 +57,10 @@ export function RaciPanel({taskId,currentUserId,members,managers,catalogReady}:{
   <style jsx>{`.raci-panel{min-width:0;margin-bottom:20px}.raci-group{border:1px solid var(--border);padding:14px;border-radius:8px;margin-top:12px;min-width:0}.raci-item,.raci-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}.raci-item label{flex:1;min-width:0;overflow-wrap:anywhere}.raci-form{display:grid;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}.raci-form input,.raci-form textarea{max-width:100%}.raci-caption{font-size:13px;color:var(--muted)}@media(max-width:640px){.raci-buttons .button{flex:1 1 auto}.raci-item{align-items:flex-start}}`}</style>
   <div className="section-header"><div><p className="eyebrow">TRÁCH NHIỆM VÀ NGHIỆM THU</p><h2 id="raci-heading">Trách nhiệm và phần việc</h2></div><button className="button button-secondary" disabled={busy} onClick={()=>{setError(null);void reload();}}>Tải lại phần việc</button></div>
   {error&&<div className="task-alert task-alert-error" role="alert">{error}</div>}{notice&&<div className="task-alert task-alert-success" role="status">{notice}</div>}
+  {visibleReturnReason && <div className="task-alert" role="status">
+   <strong>Lý do trả lại phần việc gần nhất</strong>
+   <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{visibleReturnReason}</p>
+  </div>}
   <p>Người phê duyệt: <strong>{data.task.accountableUser.displayName}</strong> · {data.groups.length} người thực hiện · Tiến độ {data.task.progress}%</p>
   <p className="raci-caption">Tham vấn: {data.raci.consultantUserIds.map(id=>names.get(id)).filter(Boolean).join(", ")||`${data.raci.consultantUserIds.length} người`} · Nhận thông tin: {data.raci.informedUserIds.map(id=>names.get(id)).filter(Boolean).join(", ")||`${data.raci.informedUserIds.length} người`}. Vai trò tham vấn/nhận thông tin không cấp thêm quyền hệ thống.</p>
   <div className="raci-buttons">
