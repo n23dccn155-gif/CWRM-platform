@@ -29,7 +29,7 @@ const turn: ProviderTurn = {
   ],
 };
 
-const claim = { evidenceId: 'E1', value: 30 };
+const claim = { evidenceId: 'E1' };
 const invalid = { ok: false, errorCode: 'AI_OUTPUT_INVALID', retryable: false };
 const emptySelection = { claims: [], actions: [] };
 
@@ -72,7 +72,7 @@ describe('GeminiRiskChatProvider with controlled HTTP fixtures', () => {
 
   it('renders validated claims and a fixed suggestion while returning original evidence IDs', async () => {
     const fixture = JSON.stringify({
-      claims: [{ evidenceId: 'E2', value: deadline }, claim],
+      claims: [{ evidenceId: 'E2' }, claim],
       actions: ['reviewDeadline'],
     });
     fetchImpl.mockResolvedValue(
@@ -120,10 +120,10 @@ describe('GeminiRiskChatProvider with controlled HTTP fixtures', () => {
         actions: [],
       },
     ],
-    ['wrong number', { claims: [{ ...claim, value: 31 }], actions: [] }],
-    ['numeric string', { claims: [{ ...claim, value: '30' }], actions: [] }],
+    ['unexpected numeric value', { claims: [{ ...claim, value: 31 }], actions: [] }],
+    ['unexpected string value', { claims: [{ ...claim, value: '30' }], actions: [] }],
     [
-      'changed date representation',
+      'unexpected date value',
       {
         claims: [{ evidenceId: 'E2', value: '2026-12-10T10:00:00.000Z' }],
         actions: [],
@@ -141,7 +141,7 @@ describe('GeminiRiskChatProvider with controlled HTTP fixtures', () => {
     ],
     ['action without evidence', { claims: [], actions: ['reviewDeadline'] }],
     ['extra prose', { ...emptySelection, answer: 'Untrusted provider text' }],
-    ['malformed claim', { claims: [{ evidenceId: 'E1' }], actions: [] }],
+    ['malformed claim', { claims: [{}], actions: [] }],
     ['malformed reply', { claims: [], actions: 'reviewDeadline' }],
   ])('rejects %s as invalid output', async (_name, reply) => {
     fetchImpl.mockResolvedValue(structuredReply(reply));
@@ -162,9 +162,9 @@ describe('GeminiRiskChatProvider with controlled HTTP fixtures', () => {
       ],
     };
     const claims = [
-      { evidenceId: 'E1', value: 60 },
-      { evidenceId: 'E2', value: 60 },
-      { evidenceId: 'E3', value: 11.55280194444444 },
+      { evidenceId: 'E1' },
+      { evidenceId: 'E2' },
+      { evidenceId: 'E3' },
     ];
     fetchImpl
       .mockResolvedValueOnce(structuredReply({ claims, actions: [] }))
@@ -195,7 +195,7 @@ describe('GeminiRiskChatProvider with controlled HTTP fixtures', () => {
       for (const [line] of diagnostic.mock.calls) {
         expect(line).toEqual(
           expect.stringMatching(
-            /^AI_PROVIDER_FAILURE .*"category":"invalid_output".*"httpStatus":200.*"reason":"VALUE_MISMATCH"/,
+            /^AI_PROVIDER_FAILURE .*"category":"invalid_output".*"httpStatus":200.*"reason":"CLAIM_SHAPE"/,
           ),
         );
       }
@@ -482,9 +482,8 @@ describe('GeminiRiskChatProvider with controlled HTTP fixtures', () => {
       field: 'progress',
       value: index,
     }));
-    const claims = evidence.map(({ value }, index) => ({
+    const claims = evidence.map((_, index) => ({
       evidenceId: `E${index + 1}`,
-      value,
     }));
     const actions = ['reviewDeadline', 'reviewBlocker', 'reviewWorkload'];
     fetchImpl
