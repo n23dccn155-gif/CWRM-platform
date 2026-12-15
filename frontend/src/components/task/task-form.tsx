@@ -111,6 +111,9 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
   const [milestoneId, setMilestoneId] = useState(initial.milestoneId);
   const initialDeadlineType = initial.initialDeadlineType;
   const [reason, setReason] = useState("");
+  const deadlineTypeChanged = deadlineType !== initialDeadlineType;
+  const deadlineTimeChanged = deadlineIso !== initialDeadlineIso;
+  const needsReason = isEdit && (deadlineTypeChanged || deadlineTimeChanged);
   const [localFields, setLocalFields] = useState<Record<string, string[]>>({});
 
   const action: (
@@ -219,13 +222,9 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
     // hoặc (2) đổi thời điểm hạn khi loại hạn là FIXED (cả trước và sau khi đổi).
     // Không yêu cầu: hạn thực tế không đổi, hoặc chỉ đổi thời điểm của hạn FLEXIBLE.
     if (isEdit && task) {
-      const typeChanged = deadlineType !== initialDeadlineType;
-      const timeChanged = deadlineIso !== initialDeadlineIso;
-      const needsReason =
-        typeChanged || (timeChanged && (initialDeadlineType === "FIXED" || deadlineType === "FIXED"));
       const trimmedReason = reason.trim();
       if (needsReason && !trimmedReason) {
-        next.reason = ["Nhập lý do khi đổi loại hạn hoặc đổi thời điểm hạn Cố định."];
+        next.reason = ["Nhập lý do khi đổi loại hạn hoặc thời điểm hoàn thành."];
       } else if (trimmedReason && Array.from(trimmedReason).length > 2000) {
         next.reason = [
           "Lý do không được vượt quá 2.000 ký tự (không tính khoảng trắng đầu và cuối).",
@@ -753,18 +752,14 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
         <>
           <input type="hidden" name="expectedVersion" value={task.version} />
           {(() => {
-            const typeChanged = deadlineType !== initialDeadlineType;
-            const timeChanged = deadlineIso !== initialDeadlineIso;
-            const needsReason =
-              typeChanged || (timeChanged && (initialDeadlineType === "FIXED" || deadlineType === "FIXED"));
             if (!needsReason && !reason && !fieldErrors("reason")) return null;
             const hintParts: string[] = [];
-            if (typeChanged) {
+            if (deadlineTypeChanged) {
               hintParts.push(
                 `Đang đổi loại hạn từ ${deadlineTypeLabel(initialDeadlineType as TaskDeadlineType)} sang ${deadlineTypeLabel(deadlineType)}.`,
               );
             }
-            if (timeChanged && !typeChanged) {
+            if (deadlineTimeChanged && !deadlineTypeChanged) {
               hintParts.push(`Đang đổi thời điểm hạn ${deadlineTypeLabel(deadlineType)}.`);
             }
             if (!needsReason) {
@@ -779,8 +774,7 @@ function TaskFormFields({ mode, options, task, cancelHref }: TaskFormProps) {
                     <div>
                       <h2>Lý do điều chỉnh thời hạn</h2>
                       <p>
-                        Bắt buộc khi đổi loại hạn (Linh hoạt ↔ Cố định) hoặc đổi thời điểm của hạn Cố định.
-                        Không cần nhập nếu chỉ đổi thời điểm hạn Linh hoạt hoặc không đổi hạn.
+                        Nhập lý do khi đổi loại hạn hoặc thời điểm hoàn thành. Lý do sẽ được lưu vào lịch sử thay đổi.
                       </p>
                     </div>
                   </div>
