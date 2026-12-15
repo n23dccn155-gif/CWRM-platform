@@ -618,11 +618,11 @@ describe('WP-040A · AI HTTP API and PostgreSQL persistence', () => {
     ]);
   });
 
-  it('keeps the 0% answer visible while validating a new 60% snapshot and rejecting stale output', async () => {
+  it('keeps the 0% answer visible while resolving fresh aliases and rejecting provider-supplied values', async () => {
     const oldEvidence = { ...authorizedEvidence, value: 0 };
     context = { ...defaultContext, evidence: [oldEvidence] };
     const fetchImpl = vi.fn<typeof fetch>();
-    const reply = (claims: Array<{ evidenceId: string; value: number }>) =>
+    const reply = (claims: Array<{ evidenceId: string; value?: number }>) =>
       Response.json({
         candidates: [
           {
@@ -634,11 +634,11 @@ describe('WP-040A · AI HTTP API and PostgreSQL persistence', () => {
         ],
       });
     fetchImpl
-      .mockResolvedValueOnce(reply([{ evidenceId: 'E1', value: 0 }]))
+      .mockResolvedValueOnce(reply([{ evidenceId: 'E1' }]))
       .mockResolvedValueOnce(
         reply([
-          { evidenceId: 'E1', value: 60 },
-          { evidenceId: 'E2', value: 60 },
+          { evidenceId: 'E1' },
+          { evidenceId: 'E2' },
         ]),
       )
       .mockResolvedValueOnce(reply([{ evidenceId: 'E1', value: 0 }]));
